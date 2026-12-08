@@ -27,7 +27,7 @@ open reference/syllabus.html
 
 ## 报告原文
 
-仓库里不含报告 PDF，因为它是第三方材料，而且文件有 15 MB。请把 `MiniMax_M4_Technical_Report.pdf` 放到仓库根目录，课件里指向报告页码的链接就能用了。
+报告 PDF 在仓库根目录：[MiniMax_M4_Technical_Report.pdf](MiniMax_M4_Technical_Report.pdf)（15 MB）。课件里指向报告页码的链接都指向这个文件。
 
 ## 修改共享组件后
 
