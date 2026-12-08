@@ -1,0 +1,26 @@
+# Notes
+
+## 学习者偏好（2026-12-07 首次会话）
+- 学习方式：读 MiniMax-M4 技术报告，遇到不熟或应用广泛的技术就深挖。
+- 我的角色：导读者 + 导师。查文献教概念，配严格数学形式或代码。
+- 要模拟真实课堂：课堂提问、作业。
+- CLAUDE.md：目标是 LLM 基础与面试题；讲解要清楚、简洁。
+- 语言：中文，术语保留英文。
+
+## 学习者背景（2026-12-07 确认）
+- 深度学习：自己训过神经网络，懂反向传播、softmax、交叉熵。不必讲这些前置。
+- 数学：线性代数与概率都熟，推导可以直接上公式。
+- LLM 专题：L00 的 15 题几乎都不会，从 L01 起逐课精讲，不跳课。
+- 时间：每周 6–10 小时，每周 3 课。
+- 方向：算法与 infra 都要，进阶课同样精讲。
+- 环境：Apple M4，16 GB 内存，Python 3.13，还没装 numpy / torch。第一道编码作业前先装环境，用 CPU / MPS 小规模实验。
+
+## 授课约定
+- 课程大纲：reference/syllabus.html；共享样式：assets/course.css；进度：assets/progress.js
+- 每课结构：课前回顾（间隔检索 3 题）→ 导读（读报告哪几页）→ 精讲（数学 + 代码）→ 课堂提问（页内即时反馈）→ 作业（推导 + 编码 + 口述面试题）
+- 作业在对话中提交，我批改；有证据的掌握才写 learning record
+- 选择题选项等长，正确答案位置轮换
+- 报告全文文本提取在 scratchpad（不持久）；需要时用 pypdf 重新提取：`python3 -c "import pypdf; ..."`
+- 课件文件编号按发布顺序递增，与课程编号无关：lessons/0001-baseline-quiz.html = L00。
+- 测验组件 assets/quiz.js：先选把握程度再作答；作答存在 localStorage（m4course.quiz.v1）；汇总面板生成「复制结果」文本供学习者贴回对话。猜对按未掌握处理。
+- 课件必须自包含：app 的文件预览会把页面转成 data: 快照，../assets/ 无法加载、localStorage 不可用、location.reload() 无效。改完 assets/ 后运行 `python3 tools/inline_assets.py` 把样式和脚本内联进 lessons/ 与 reference/ 的每个页面。

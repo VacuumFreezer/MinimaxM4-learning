@@ -1,0 +1,7 @@
+# 报告原文是第三方版权材料，体积 15 MB，不放进仓库；本地放在仓库根目录即可
+MiniMax_M4_Technical_Report.pdf
+
+# 本机设置
+.claude/settings.local.json
+.DS_Store
+__pycache__/

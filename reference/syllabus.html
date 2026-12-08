@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4 精读课程大纲</title>
+<meta name="description" content="以 MiniMax-M4 技术报告为主线的大模型原理与面试课程：15 个单元、37 节课 + 1 节扩展课。">
+<style data-asset="course.css">
+/* 课程共享样式：所有 lessons/ 与 reference/ 页面都链接此文件。
+   字体从 Google Fonts 加载，失败时回落到系统中文字体。 */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --bg: #fbfaf6;
+  --surface: #f3f1ea;
+  --fg: #1d1b18;
+  --muted: #6a645b;
+  --rule: #e2ddd2;
+  --accent: #a3361a;
+  --accent-soft: #f6e4dc;
+  --adv: #3f5d7a;
+  --adv-soft: #e3eaf1;
+  --ok: #2f6b3a;
+  --ok-soft: #e2efe3;
+  --bad: #9b2c2c;
+  --bad-soft: #f6e1e1;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --measure: 46rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161513;
+    --surface: #1f1d1a;
+    --fg: #e9e5dc;
+    --muted: #a29b8f;
+    --rule: #33302b;
+    --accent: #ef9a76;
+    --accent-soft: #3a241c;
+    --adv: #9fbbd6;
+    --adv-soft: #1f2a35;
+    --ok: #8fcb98;
+    --ok-soft: #1d2c20;
+    --bad: #f0a0a0;
+    --bad-soft: #351d1d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161513;
+  --surface: #1f1d1a;
+  --fg: #e9e5dc;
+  --muted: #a29b8f;
+  --rule: #33302b;
+  --accent: #ef9a76;
+  --accent-soft: #3a241c;
+  --adv: #9fbbd6;
+  --adv-soft: #1f2a35;
+  --ok: #8fcb98;
+  --ok-soft: #1d2c20;
+  --bad: #f0a0a0;
+  --bad-soft: #351d1d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.8;
+}
+.page { max-width: var(--measure); margin: 0 auto; padding: 3rem 16px 5rem; }
+
+/* 标题 */
+.kicker { font-family: var(--sans); font-size: .8rem; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; margin: 0 0 .5rem; }
+h1, h2, h3, h4 { font-family: var(--sans); line-height: 1.35; font-weight: 700; }
+h1 { font-size: 2.1rem; margin: 0 0 .75rem; letter-spacing: -.01em; }
+h2 { font-size: 1.35rem; margin: 3.25rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.08rem; margin: 2rem 0 .6rem; }
+h4 { font-size: .95rem; margin: 1.2rem 0 .3rem; color: var(--muted); font-weight: 500; }
+.lede { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.5rem; }
+.meta { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+
+p { margin: 0 0 1rem; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+strong { font-weight: 700; }
+ul, ol { padding-left: 1.4rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+
+/* 代码与公式 */
+code, kbd { font-family: var(--mono); font-size: .86em; background: var(--surface); padding: .1em .35em; border-radius: 4px; }
+pre { font-family: var(--mono); font-size: .84rem; line-height: 1.6; background: var(--surface); padding: 1rem 1.1rem; border-radius: 8px; overflow-x: auto; border: 1px solid var(--rule); }
+pre code { background: none; padding: 0; font-size: inherit; }
+.math { font-family: var(--serif); font-style: italic; white-space: nowrap; }
+.eq { text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.15rem; margin: 1.1rem 0; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+
+/* 表格 */
+.table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: .88rem; line-height: 1.55; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 500; color: var(--muted); border-bottom: 1.5px solid var(--fg); white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 标签 */
+.tag { display: inline-block; font-family: var(--sans); font-size: .72rem; font-weight: 500; padding: .05rem .5rem; border-radius: 999px; line-height: 1.6; vertical-align: .12em; white-space: nowrap; }
+.tag.core { background: var(--accent-soft); color: var(--accent); }
+.tag.adv { background: var(--adv-soft); color: var(--adv); }
+.tag.ext { background: var(--surface); color: var(--muted); border: 1px solid var(--rule); }
+.tag.sec { background: transparent; color: var(--muted); border: 1px solid var(--rule); font-family: var(--mono); }
+
+/* 提示框：课堂提问 / 作业 / 面试 / 原始资料 / 提问提醒 */
+.box { border-left: 3px solid var(--rule); padding: .7rem 1rem; margin: 1rem 0; background: var(--surface); border-radius: 0 8px 8px 0; }
+.box > :last-child { margin-bottom: 0; }
+.box .label { font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .06em; display: block; margin-bottom: .25rem; }
+.box.ask { border-color: var(--accent); }
+.box.ask .label { color: var(--accent); }
+.box.hw { border-color: var(--adv); }
+.box.hw .label { color: var(--adv); }
+.box.iq { border-color: var(--fg); }
+.box.src { border-color: var(--ok); }
+.box.src .label { color: var(--ok); }
+.box.teacher { border-color: var(--muted); font-family: var(--sans); font-size: .9rem; }
+
+/* 课程条目（大纲页） */
+.unit { margin: 2.5rem 0 0; }
+.unit-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin-bottom: .4rem; }
+.unit-head h3 { margin: 0; }
+.unit-goal { color: var(--muted); font-size: .95rem; margin: 0 0 .75rem; }
+details.lesson { border-top: 1px solid var(--rule); }
+details.lesson:last-of-type { border-bottom: 1px solid var(--rule); }
+details.lesson > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 3.2rem 1fr auto; gap: .5rem; align-items: baseline; padding: .7rem 0; font-family: var(--sans); }
+details.lesson > summary::-webkit-details-marker { display: none; }
+details.lesson > summary .no { font-family: var(--mono); color: var(--muted); font-size: .85rem; }
+details.lesson > summary .ttl { font-weight: 500; line-height: 1.5; }
+details.lesson > summary .tags { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+details.lesson > summary:hover .ttl { color: var(--accent); }
+details.lesson[open] > summary .ttl { color: var(--accent); }
+details.lesson.done > summary .no::before { content: "✓ "; color: var(--ok); }
+details.lesson.done > summary .ttl { color: var(--muted); }
+.lesson-body { padding: 0 0 1.1rem 3.7rem; font-size: .95rem; }
+.lesson-body dl { margin: 0; display: grid; grid-template-columns: 5.2rem 1fr; gap: .35rem 1rem; }
+.lesson-body dt { font-family: var(--sans); font-size: .8rem; color: var(--muted); padding-top: .2rem; }
+.lesson-body dd { margin: 0; }
+.lesson-body .done-toggle { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-top: .7rem; display: inline-flex; gap: .4rem; align-items: center; cursor: pointer; }
+
+/* 学习路径 */
+.phases { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: 1rem 0 1.5rem; font-family: var(--sans); }
+.phase { background: var(--surface); border-radius: 8px; padding: .75rem .8rem; border-top: 3px solid var(--accent); position: relative; }
+.phase:nth-child(2) { border-top-color: color-mix(in srgb, var(--accent) 80%, var(--adv)); }
+.phase:nth-child(3) { border-top-color: color-mix(in srgb, var(--accent) 55%, var(--adv)); }
+.phase:nth-child(4) { border-top-color: color-mix(in srgb, var(--accent) 30%, var(--adv)); }
+.phase:nth-child(5) { border-top-color: var(--adv); }
+.phase .ph { font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
+.phase .pt { font-weight: 700; font-size: .95rem; margin: .1rem 0 .35rem; line-height: 1.35; }
+.phase ul { list-style: none; padding: 0; margin: 0; font-size: .8rem; line-height: 1.6; color: var(--muted); }
+.phase .wk { font-size: .75rem; margin-top: .4rem; color: var(--fg); }
+
+/* 每课流程 */
+.flow { counter-reset: step; list-style: none; padding: 0; display: grid; gap: .6rem; }
+.flow li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; gap: .5rem; margin: 0; }
+.flow li::before { content: counter(step); font-family: var(--mono); font-size: .85rem; color: var(--bg); background: var(--accent); border-radius: 50%; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; margin-top: .2rem; }
+.flow b { font-family: var(--sans); }
+
+/* 数字卡片 */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0 1.5rem; font-family: var(--sans); }
+.stat { background: var(--surface); border-radius: 8px; padding: .7rem .8rem; }
+.stat .v { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat .k { font-size: .78rem; color: var(--muted); line-height: 1.45; margin-top: .2rem; }
+
+/* 测验组件（lessons 使用） */
+.quiz { margin: 1.25rem 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: 10px; font-family: var(--sans); font-size: .95rem; }
+.quiz .q { font-weight: 500; margin-bottom: .6rem; }
+.quiz button.opt { display: block; width: 100%; text-align: left; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: .55rem .8rem; margin: .35rem 0; cursor: pointer; }
+.quiz button.opt:hover { border-color: var(--accent); }
+.quiz button.opt.right { background: var(--ok-soft); border-color: var(--ok); }
+.quiz button.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.quiz .why { display: none; margin-top: .6rem; color: var(--muted); font-size: .9rem; }
+.quiz.answered .why { display: block; }
+.quiz .qhead { display: flex; gap: .6rem; align-items: baseline; font-size: .78rem; color: var(--muted); margin-bottom: .2rem; }
+.quiz .qhead .qno { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+.quiz button.opt .key { font-family: var(--mono); font-weight: 600; color: var(--muted); margin-right: .65rem; }
+.quiz:not(.answered) button.opt:disabled { opacity: .5; cursor: not-allowed; }
+.quiz:not(.answered) button.opt:disabled:hover { border-color: var(--rule); }
+.quiz.answered button.opt { cursor: default; }
+.quiz.answered button.opt:not(.right):not(.wrong):hover { border-color: var(--rule); }
+.quiz .conf { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .1rem 0 .45rem; font-size: .82rem; color: var(--muted); }
+.quiz .conf button { font: inherit; padding: .1rem .75rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); cursor: pointer; }
+.quiz .conf button:hover:not(:disabled) { border-color: var(--accent); }
+.quiz .conf button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.quiz .conf button:disabled { cursor: default; }
+.quiz .conf button:disabled[aria-pressed="false"] { opacity: .45; }
+.quiz .verdict { font-weight: 700; margin: 0 0 .3rem; }
+.quiz .verdict.ok { color: var(--ok); }
+.quiz .verdict.no { color: var(--bad); }
+.quiz .why p { margin: 0 0 .45rem; }
+.quiz .why .goto { font-size: .82rem; }
+
+/* 自评问卷 */
+.survey { font-family: var(--sans); font-size: .92rem; margin: 1rem 0 1.5rem; }
+.survey fieldset { border: 0; padding: .55rem 0; margin: 0; border-bottom: 1px dashed var(--rule); }
+.survey legend { float: left; width: 100%; font-weight: 500; padding: 0; margin-bottom: .25rem; }
+.survey label { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem 1rem .15rem 0; cursor: pointer; }
+.survey input { accent-color: var(--accent); }
+
+/* 测验汇总面板 */
+.quiz-report { border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; background: var(--surface); font-family: var(--sans); font-size: .92rem; margin: 1.25rem 0; }
+.quiz-report .progress { margin: 0 0 .25rem; color: var(--muted); font-size: .82rem; }
+.quiz-report .score-line { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; margin-bottom: .6rem; }
+.quiz-report .score { font-family: var(--serif); font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.quiz-report .score-note { color: var(--muted); font-size: .85rem; }
+.quiz-report pre.result { white-space: pre-wrap; word-break: break-all; font-size: .78rem; background: var(--bg); max-height: 18rem; margin: .6rem 0; }
+.quiz-report .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.quiz-report .copy-status { color: var(--ok); font-size: .82rem; }
+.btn { font: inherit; font-family: var(--sans); font-size: .88rem; padding: .35rem .95rem; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+
+/* 脚本未运行时的提示（quiz.js 启动后会移除） */
+.js-warning { border-left-color: var(--bad); font-family: var(--sans); font-size: .9rem; }
+.js-warning .label { color: var(--bad); }
+
+/* 课内导航 */
+.crumbs { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-bottom: 2rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.crumbs a { text-decoration: none; }
+details.reveal { font-family: var(--sans); font-size: .92rem; margin: .6rem 0 0; }
+details.reveal > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+details.reveal[open] > summary { margin-bottom: .4rem; }
+
+/* 页脚 */
+.foot { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: .82rem; color: var(--muted); }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .page { padding-top: 2rem; }
+  h1 { font-size: 1.7rem; }
+  .phases { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  details.lesson > summary { grid-template-columns: 2.6rem 1fr; }
+  details.lesson > summary .tags { grid-column: 2; justify-content: flex-start; }
+  .lesson-body { padding-left: 0; }
+  .lesson-body dl { grid-template-columns: 1fr; gap: 0; }
+  .lesson-body dt { padding-top: .6rem; }
+}
+
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .page { max-width: none; padding: 0; }
+  a { color: inherit; }
+  .no-print, .done-toggle { display: none !important; }
+  .quiz .why { display: block; }
+  .quiz .conf, .quiz-report .actions, .survey { display: none; }
+  .quiz, .quiz-report { break-inside: avoid; }
+  details.lesson, .box, .phase, .stat { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+</style>
+<script data-asset="progress.js">
+// 课程进度组件：给 <details class="lesson" data-id="L01"> 内的 .done-toggle 复选框记录完成状态。
+// 进度只存在本机浏览器（localStorage），读写失败时页面照常显示。
+(function () {
+  var KEY = "m4course.progress.v1";
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function save(state) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 隐私模式等情况下忽略 */ }
+  }
+
+  function init() {
+    var state = load();
+    var lessons = document.querySelectorAll("details.lesson[data-id]");
+    lessons.forEach(function (el) {
+      var id = el.getAttribute("data-id");
+      var box = el.querySelector(".done-toggle input");
+      if (state[id]) el.classList.add("done");
+      if (!box) return;
+      box.checked = !!state[id];
+      box.addEventListener("change", function () {
+        state[id] = box.checked;
+        el.classList.toggle("done", box.checked);
+        save(state);
+        renderCount();
+      });
+    });
+
+    function renderCount() {
+      var out = document.querySelector("[data-progress-count]");
+      if (!out) return;
+      var done = 0;
+      lessons.forEach(function (el) { if (state[el.getAttribute("data-id")]) done++; });
+      out.textContent = done + " / " + lessons.length;
+    }
+    renderCount();
+
+    // 打印时展开全部课程条目
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("details").forEach(function (d) { d.setAttribute("open", ""); });
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</head>
+<body>
+<main class="page">
+
+<p class="kicker">课程大纲 · Syllabus</p>
+<h1>从 MiniMax-M4 读懂大模型</h1>
+<p class="lede">以一篇 78 页的前沿技术报告为主线，从注意力的 √d 讲到多教师 on-policy 蒸馏。每一课都对应报告的具体章节，配严格推导或可运行代码，并以面试题收尾。</p>
+<p class="meta">主文本：<a href="../MiniMax_M4_Technical_Report.pdf">MiniMax-M4: Scaling Model Intelligence Under Compute Constraints</a>（2026-12）· 15 个单元 · 37 节课 + 1 节扩展课 · 已完成 <span data-progress-count>0 / 38</span></p>
+
+<h2>一、这篇报告讲了什么</h2>
+<p>M4 是一个原生多模态的 MoE 模型。整篇报告围绕一个问题展开：<strong>在算力和显存都受限的硬件上，怎样继续把模型做大、把 RL 做大</strong>。它的回答分成四层：</p>
+<div class="stats">
+  <div class="stat"><div class="v">2.74T</div><div class="k">总参数；每 token 激活 66B</div></div>
+  <div class="stat"><div class="v">1M</div><div class="k">上下文长度（24K → 192K → 1M）</div></div>
+  <div class="stat"><div class="v">384 + 1</div><div class="k">路由专家（top-4）+ 共享专家，68 层</div></div>
+  <div class="stat"><div class="v">28</div><div class="k">领域 RL 专家，最后用 MOPD 合并</div></div>
+</div>
+<ol>
+  <li><strong>架构（§2）</strong>：稀疏注意力 MSA2（128 个 query 头共享 1 个 KV 向量、16-token 块 top-k 选择、提前两层算好的 indexer），MoE 负载均衡，Muon 优化器，原生多模态 ViT，FP4/FP8 量化感知训练，投机解码草稿模型。</li>
+  <li><strong>系统（§3）</strong>：为什么"少算"不等于"快"（roofline 分析），训练的五维并行与容错，推理的 KV 卸载到 SSD、Attention–FFN 分离、功耗墙。</li>
+  <li><strong>训练流程（§4–5）</strong>：24K 预训练 → 两阶段长上下文中训练（掺入大量 agent 轨迹）→ SFT 冷启动。</li>
+  <li><strong>后训练（§6）</strong>："先横向扩展、再收拢"：自动合成可验证 RL 任务（MSynth），28 个领域专家各自用 CISPO 做 RL，再用多教师 on-policy 蒸馏（MOPD）合成一个模型；底下是 RL 基础设施 Forge。</li>
+</ol>
+
+<h3>报告章节 → 课程映射</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>报告章节</th><th>内容</th><th>对应课程</th></tr></thead>
+<tbody>
+<tr><td>§1 引言</td><td>HBM 瓶颈、co-design、scale-out-then-scale-in</td><td>L00</td></tr>
+<tr><td>§2.1 MSA2</td><td>shared-KV MQA、无旋转 value、块稀疏、压缩 indexer、lookahead</td><td>L01, L03–L05, L09–L11</td></tr>
+<tr><td>§2.2 多模态</td><td>动态分辨率、ViT、3D RoPE、时空 token 压缩</td><td>L24</td></tr>
+<tr><td>§2.3 Muon</td><td>更新缩放、参数划分、Newton–Schulz 系数</td><td>L18</td></tr>
+<tr><td>§2.4 其他架构</td><td>MoE 负载均衡、QAT、MTP/草稿模型、YaRN</td><td>L06, L12–L13, L16, L20</td></tr>
+<tr><td>§3.1 MSA2 系统设计</td><td>算术强度、softmax 指数瓶颈、反向遍历顺序</td><td>L07–L08, L10</td></tr>
+<tr><td>§3.2 训练基础设施</td><td>1F1B 流水线、冗余专家、上下文并行、容错</td><td>L14, L21–L23</td></tr>
+<tr><td>§3.3 推理框架</td><td>投机 online softmax、MFlashKV、AFD、功耗墙</td><td>L08, L11, L15–L16</td></tr>
+<tr><td>§4 预训练</td><td>数据、超参、WSD、ViT 预训练</td><td>L02, L19, L25</td></tr>
+<tr><td>§5 中训练</td><td>agent 轨迹数据、上下文扩展、SFT</td><td>L06, L26</td></tr>
+<tr><td>§6.1 MSynth</td><td>(Query, World, Verifier) 任务、Mill 精修循环</td><td>L31</td></tr>
+<tr><td>§6.2 领域 RL</td><td>CISPO、AdamW ε、推理强度控制、奖励设计</td><td>L17, L27–L30</td></tr>
+<tr><td>§6.3 MOPD</td><td>多教师 on-policy 蒸馏、Muon 动量、分段延长视野</td><td>L32–L33</td></tr>
+<tr><td>§6.4 Forge</td><td>rollout 调度、前缀树训练、EPLB、草稿模型协同训练、容错</td><td>L14, L16, L34</td></tr>
+<tr><td>§6.5 评测</td><td>基准、采样配置、推理强度–token 曲线</td><td>L15, L35</td></tr>
+<tr><td>§6.6 真实任务</td><td>3D、游戏、Code2Video 案例</td><td>自读（不单独授课）</td></tr>
+<tr><td>§7 结论</td><td>局限与未来方向</td><td>L36</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>二、学习路径</h2>
+<p>先打基础，再按报告顺序读架构与系统，然后是训练流程和后训练。按每周 3 课计，约 13 周。</p>
+<div class="phases">
+  <div class="phase"><div class="ph">阶段一</div><div class="pt">Transformer 基础</div><ul><li>U0 导论</li><li>U1 注意力与 KV</li><li>U2 位置编码</li></ul><div class="wk">L00–L06 · 约 2 周</div></div>
+  <div class="phase"><div class="ph">阶段二</div><div class="pt">架构 × 硬件</div><ul><li>U3 硬件视角</li><li>U4 稀疏注意力</li><li>U5 MoE</li><li>U6 推理系统</li></ul><div class="wk">L07–L16 · 约 3.5 周</div></div>
+  <div class="phase"><div class="ph">阶段三</div><div class="pt">训练</div><ul><li>U7 优化与数值</li><li>U8 分布式</li><li>U9 多模态</li><li>U10 数据与阶段</li></ul><div class="wk">L17–L26 · 约 3.5 周</div></div>
+  <div class="phase"><div class="ph">阶段四</div><div class="pt">后训练</div><ul><li>U11 强化学习</li><li>U12 蒸馏</li><li>U13 RL 系统</li></ul><div class="wk">L27–L34, X1 · 约 3 周</div></div>
+  <div class="phase"><div class="ph">阶段五</div><div class="pt">评测与面试</div><ul><li>U14 评测</li><li>总复习</li></ul><div class="wk">L35–L36 · 约 1 周</div></div>
+</div>
+<p><span class="tag core">核心</span> 面试高频、后续课程依赖的内容，共 30 课。<span class="tag adv">进阶</span> M4 特有的前沿设计，共 7 课，目标偏算法研究时可略读。<span class="tag ext">扩展</span> 报告没写但面试常考。</p>
+
+<h2>三、每节课怎么上</h2>
+<ol class="flow">
+  <li><div><b>课前回顾</b>：3 道检索题，分别来自上一课、两三课之前、更早的单元。先凭记忆作答，再看答案。间隔复习是长期记忆的关键。</div></li>
+  <li><div><b>导读</b>：告诉你读报告的哪几页，带着哪个问题去读。</div></li>
+  <li><div><b>精讲</b>：只讲本课需要的知识。每个结论给出严格推导或最小可运行代码，并标注出处。</div></li>
+  <li><div><b>课堂提问</b>：页内选择题或计算题，点击即判对错并解释。</div></li>
+  <li><div><b>作业</b>：一道推导或计算题 + 一道编码题 + 一道 2 分钟口述面试题。在对话里提交，我批改并指出漏洞。</div></li>
+  <li><div><b>单元小测</b>：每个单元结束时一组混合题，把新旧知识交错在一起考。</div></li>
+</ol>
+<div class="box teacher"><span class="label">关于记录</span>你答对了课堂题，不代表我会记为"已掌握"。只有在作业或小测中拿出证据（推导正确、代码跑通、能讲清楚），我才会写入 <code>learning-records/</code>，并据此决定下一课的难度。</div>
+
+<h2>四、课程详表</h2>
+<p class="meta">点击每一课展开：你会学到什么、数学与代码重点、课堂提问样题、作业、面试题、主读资料。</p>
+
+<!-- ============ U0 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U0 · 导论与摸底</h3></div>
+<p class="unit-goal">建立全局地图，并用摸底测验找到你的起点。</p>
+
+<details class="lesson" data-id="L00">
+<summary><span class="no">L00</span><span class="ttl">报告全景与摸底测验</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§1 · p.1–4</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>M4 的关键数字与训练全流程：预训练 → 三阶段中训练 → 28 个领域 RL 专家 → MOPD 合并；中训练与 RL 分别只占预训练算力的 20% 和 21%。</dd>
+<dt>数学 / 代码</dt><dd>用"每 token 训练 FLOPs ≈ 6 × 激活参数"粗估训练成本（L23 会严格推导）。</dd>
+<dt>课堂提问</dt><dd>报告说长程 agent 场景的瓶颈是 KV cache 而不是权重，为什么？</dd>
+<dt>作业</dt><dd>完成 15 题摸底测验（覆盖全课程）；用自己的话画出 M4 的训练流水线。</dd>
+<dt>面试题</dt><dd>简述一个现代 LLM 从预训练到上线的全流程。</dd>
+<dt>主读</dt><dd>报告 §1 与 Figure 2。</dd>
+<dt>课件</dt><dd><a href="../lessons/0001-baseline-quiz.html">L00 摸底测验与报告全景 →</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U1 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U1 · Transformer 与注意力基础</h3></div>
+<p class="unit-goal">读懂报告 Eq.1–2 所需的全部前置：注意力、Block 结构、KV cache、KV 头共享。</p>
+
+<details class="lesson" data-id="L01">
+<summary><span class="no">L01</span><span class="ttl">缩放点积注意力与因果掩码</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.1 Eq.2</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>Q/K/V 投影、<span class="math">softmax(QKᵀ/√d)V</span>、因果掩码、多头拼接与输出投影。</dd>
+<dt>数学 / 代码</dt><dd>证明独立单位方差假设下 <span class="math">Var(q·k) = d</span>，由此得出 √d 缩放；时间 O(N²d)、显存 O(N²)。PyTorch 从零实现多头因果注意力，并与 <code>F.scaled_dot_product_attention</code> 逐元素对齐。</dd>
+<dt>课堂提问</dt><dd>如果不除以 √d，随着 d 增大，softmax 的梯度会发生什么？</dd>
+<dt>作业</dt><dd>推导 softmax 的雅可比矩阵；完成注意力实现。</dd>
+<dt>面试题</dt><dd>为什么除以 √d 而不是 d？注意力的时间与空间复杂度是多少？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a> §3.2</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L02">
+<summary><span class="no">L02</span><span class="ttl">Transformer Block：Pre-Norm、RMSNorm、SwiGLU</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§4.2 · §3.3.3</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>残差流视角；Pre-Norm 与 Post-Norm；LayerNorm 与 RMSNorm；报告用的 zero-centered RMSNorm；SwiGLU FFN 的三个矩阵。</dd>
+<dt>数学 / 代码</dt><dd><span class="math">RMSNorm(x) = x / √(mean(x²)+ε) ⊙ γ</span>；<span class="math">SwiGLU(x) = (Swish(xW<sub>g</sub>) ⊙ xW<sub>u</sub>)W<sub>d</sub></span>；每 token FLOPs ≈ 6hf（报告 Eq.19 的出发点）。</dd>
+<dt>课堂提问</dt><dd>Pre-Norm 为什么比 Post-Norm 更容易训练深层网络？</dd>
+<dt>作业</dt><dd>计算 M4 一个路由专家（h = 7168, f = 5120）的参数量和每 token 前向 FLOPs。</dd>
+<dt>面试题</dt><dd>LayerNorm 与 RMSNorm 的区别？为什么现代 LLM 普遍用 Pre-Norm？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2002.05202">GLU Variants Improve Transformer</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L03">
+<summary><span class="no">L03</span><span class="ttl">KV Cache 与显存账本</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§1 · §2.1</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>自回归解码的 prefill 与 decode 两阶段；KV cache 如何把每步计算从重算全部前缀变成只算新 token；为什么它限制的是并发数。</dd>
+<dt>数学 / 代码</dt><dd>标准公式 <span class="math">bytes = 2 · L · H<sub>kv</sub> · d<sub>h</sub> · N · b</span>；M4 的 K 与 V 共用一个向量 <span class="math">c<sub>j</sub></span>，公式少了因子 2。代码：给 L01 的注意力加上 KV cache，验证增量解码与整段计算结果一致。</dd>
+<dt>课堂提问</dt><dd>在长程 agent 场景中，KV cache 增长首先损害的是单请求延迟，还是系统吞吐？</dd>
+<dt>作业</dt><dd>算出 M4 主分支在 1M token、FP8 下每个请求的 KV cache 大小；再算若用 128 头标准 MHA（K/V 分开）需要多少，两者相差几倍。</dd>
+<dt>面试题</dt><dd>KV cache 怎么算？有哪些压缩手段（头共享、低秩、量化、稀疏、卸载）？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/1911.02150">Fast Transformer Decoding: One Write-Head is All You Need</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L04">
+<summary><span class="no">L04</span><span class="ttl">MHA → MQA → GQA → MLA</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.1 · §3.1</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>KV 头共享的整个谱系；M4 选了极端的 <span class="math">H<sub>q</sub> = 128, H<sub>kv</sub> = 1</span>，并让 K、V 共享同一存储；它换来了什么、付出了什么。</dd>
+<dt>数学 / 代码</dt><dd>GQA 的 <code>repeat_kv</code>；每读一次 KV 能支撑的计算量随头比 <span class="math">G = H<sub>q</sub>/H<sub>kv</sub></span> 线性增长（报告 Eq.12 的结论，L07 详推）。实现 GQA，验证 G = 1 与 G = H 两个极端分别退化为 MHA 与 MQA。</dd>
+<dt>课堂提问</dt><dd>MQA 大幅减少了 KV cache，为什么 prefill 的 FLOPs 几乎没变？</dd>
+<dt>作业</dt><dd>读 MLA 的设计，比较 MLA 与 M4 shared-KV MQA 每 token 每层缓存多少字节。</dd>
+<dt>面试题</dt><dd>GQA 与 MQA 怎么取舍？MLA 为什么要单独拆出一路 RoPE？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2305.13245">GQA</a>；<a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2</a> §2.1</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U2 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U2 · 位置编码与长上下文</h3></div>
+<p class="unit-goal">理解 RoPE 的数学本质，以及 M4 如何从 24K 扩展到 1M。</p>
+
+<details class="lesson" data-id="L05">
+<summary><span class="no">L05</span><span class="ttl">RoPE：推导、相对位置性质、partial RoPE 与无旋转 value</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.1 Eq.1 · §2.4.4</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>旋转矩阵 <span class="math">R<sub>j</sub></span> 与 <span class="math">⟨R<sub>i</sub>q, R<sub>j</sub>k⟩ = ⟨q, R<sub>j−i</sub>k⟩</span>；频率 <span class="math">θ<sub>k</sub> = base<sup>−2k/d</sup></span>；M4 只旋转 256 维中的 64 维；value 只取未旋转的 192 维，避开 VO-RoPE 在 BF16/FP8 下的舍入误差。</dd>
+<dt>数学 / 代码</dt><dd>用复数形式证明相对位置性质；实现 RoPE 的复数版和 rotate_half 版，数值验证两者等价及相对性。</dd>
+<dt>课堂提问</dt><dd>如果 value 直接用旋转后的 <span class="math">k<sub>j</sub></span>，为什么注意力输出会带上绝对位置信息？</dd>
+<dt>作业</dt><dd>完成二维情形的证明；实现 partial RoPE（只旋转前 d<sub>R</sub> 维）。</dd>
+<dt>面试题</dt><dd>RoPE、绝对位置编码、ALiBi 各有什么优缺点？RoPE 的远程衰减是怎么来的？</dd>
+<dt>主读</dt><dd><a href="https://kexue.fm/archives/8265">苏剑林：Transformer 升级之路 2（RoPE）</a>；<a href="https://arxiv.org/abs/2104.09864">RoFormer</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L06">
+<summary><span class="no">L06</span><span class="ttl">长上下文扩展：PI、NTK-aware、YaRN</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.4.4 · §5.2</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>直接外推为何失败；位置插值；NTK-aware 改 base；YaRN 按波长分段插值加注意力温度。M4 去掉了温度项（因为稀疏注意力选的 token 数不随长度增长），且每阶段的缩放都相对原始 24K 设定，而不是逐阶段叠加。</dd>
+<dt>数学 / 代码</dt><dd>波长 <span class="math">λ<sub>d</sub> = 2π/θ<sub>d</sub></span> 与 YaRN 的 ramp 函数；对比 PI 与 YaRN 下各维度频率的缩放曲线。</dd>
+<dt>课堂提问</dt><dd>为什么低频维度需要插值，而高频维度可以保持不动？</dd>
+<dt>作业</dt><dd>以 scale = 1M / 24K 为例，画出 d<sub>R</sub> = 64 时每个频率对在 PI 和 YaRN 下的缩放系数。</dd>
+<dt>面试题</dt><dd>如何把一个 4K 训练的模型扩展到 128K？大概需要多少数据，数据长度分布怎么配？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2309.00071">YaRN</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U3 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U3 · 硬件视角：算术强度与 IO</h3></div>
+<p class="unit-goal">报告 §3.1 的开篇句："选得少不一定跑得快"。这一单元给你判断快慢的工具。</p>
+
+<details class="lesson" data-id="L07">
+<summary><span class="no">L07</span><span class="ttl">Roofline 模型与算术强度</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§3.1 Eq.11–13</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>FLOPs 与字节数、机器平衡点、memory-bound 与 compute-bound；矩阵单元 tile 形状与 padding；为什么 softmax 的指数运算正在变成瓶颈；M4 为何选 G = 128、d<sub>h</sub> = 256。</dd>
+<dt>数学 / 代码</dt><dd>从 Eq.11–12 推出 <span class="math">F/IO ≈ 2G(d<sub>k</sub>+d<sub>v</sub>)/s<sub>KV</sub></span>；从 Eq.13 推出每次指数运算对应的矩阵 FLOPs 为 <span class="math">2(d<sub>k</sub>+d<sub>v</sub>)</span>。</dd>
+<dt>课堂提问</dt><dd>batch = 1 的 decode 中，矩阵乘为什么几乎必然是 memory-bound？</dd>
+<dt>作业</dt><dd>用报告 Figure 1 小图给出的 950DT 与 GB300 带宽和 FP8 峰值，算两者的机器平衡点，判断 M4 稀疏注意力的 decode 落在哪个区域。</dd>
+<dt>面试题</dt><dd>什么是算术强度？如何判断一个算子是 memory-bound 还是 compute-bound？</dd>
+<dt>主读</dt><dd><a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr</a>；<a href="https://jax-ml.github.io/scaling-book/">How to Scale Your Model</a> Roofline 章</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L08">
+<summary><span class="no">L08</span><span class="ttl">FlashAttention 与 Online Softmax</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§3.1 · §3.3.1</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>分块计算、在线维护最大值与归一化项、反向重计算；Q-outer 与 KV-outer 两种反向遍历的 IO 对比（Eq.14–16）；M4 的"投机 online softmax"：参考值只要分子分母一致即可，不必是真实最大值。</dd>
+<dt>数学 / 代码</dt><dd>证明 online softmax 递推与全局 softmax 等价；证明参考值不变性。NumPy 实现分块 online softmax 注意力，与朴素实现对齐到 1e-6。</dd>
+<dt>课堂提问</dt><dd>若参考值 m 远小于真实最大值，会出现什么数值问题？这正是 M4 需要回退路径的原因。</dd>
+<dt>作业</dt><dd>完成两个证明与实现；用 Eq.14–16 解释为什么 G 大、B<sub>k</sub> 小时 Q-outer 更省 IO。</dd>
+<dt>面试题</dt><dd>FlashAttention 为什么快？它减少 FLOPs 了吗？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2205.14135">FlashAttention</a>；<a href="https://arxiv.org/abs/1805.02867">Online normalizer calculation for softmax</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U4 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U4 · 稀疏注意力：MSA2 精读</h3></div>
+<p class="unit-goal">报告最核心的架构创新。读完你应能画出 MSA2 的数据流并解释每个超参数。</p>
+
+<details class="lesson" data-id="L09">
+<summary><span class="no">L09</span><span class="ttl">稀疏注意力谱系：从滑动窗口到 block top-k</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.1 · Fig.6</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>固定模式（滑动窗口、attention sink）与内容相关的块选择（NSA、MoBA、DSA、MSA）；从头训练的"原生稀疏"与训练后稀疏化；与线性注意力的区别。</dd>
+<dt>数学 / 代码</dt><dd>稀疏注意力的选择集 <span class="math">S<sub>i</sub></span>（Eq.2）；注意力预算 <span class="math">k · B<sub>k</sub> = 2048</span>。</dd>
+<dt>课堂提问</dt><dd>top-k 选择不可导，那选择器是怎么学到"该选哪些块"的？</dd>
+<dt>作业</dt><dd>读 NSA、MSA 摘要，填一张对比表：选择粒度、选择器训练方式、是否压缩 KV、训练推理是否一致。</dd>
+<dt>面试题</dt><dd>稀疏注意力与线性注意力各解决什么问题？各自的代价是什么？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2606.13392">MiniMax Sparse Attention (MSA)</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L10">
+<summary><span class="no">L10</span><span class="ttl">MSA2：两分支、压缩多头 indexer、KL 训练</span><span class="tags"><span class="tag adv">进阶</span><span class="tag sec">§2.1 Eq.2–5 · §3.1</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>Index Branch（16 个 index 头、d<sub>I</sub> = 128、每 4 个 key 用学习的 query 加权池化成 1 个）→ 块得分取各头各窗口最大值 → TopK（B<sub>k</sub> = 16、k = 128，首块与局部块必选）→ Main Branch 做精确 softmax。indexer 与主干梯度隔断，用 KL 对齐其对应 8 个 query 头的平均注意力。</dd>
+<dt>数学 / 代码</dt><dd>实现 Eq.4 的 softmax 加权池化与 Eq.5 的块打分；写一个玩具版 block top-k 稀疏注意力，测量它相对稠密注意力的输出误差与召回率。</dd>
+<dt>课堂提问</dt><dd>为什么 B<sub>k</sub> = 16 比 MSA 的 128 好，又比逐 token 选择（B<sub>k</sub> = 1）好？</dd>
+<dt>作业</dt><dd>推导 1M 上下文下的候选块数，解释为何块 ID 恰好能放进 16 bit，以及打包成 32 bit 键的好处。</dd>
+<dt>面试题</dt><dd>如何训练一个不可导的 top-k 选择器？用 KL 而不用 MSE 有什么理由？</dd>
+<dt>主读</dt><dd>报告 §2.1 全节；对照 <a href="https://arxiv.org/abs/2606.13392">MSA</a> 看 MSA2 改了什么</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L11">
+<summary><span class="no">L11</span><span class="ttl">Indexer Lookahead 与 KV 卸载到 SSD（MFlashKV）</span><span class="tags"><span class="tag adv">进阶</span><span class="tag sec">§2.1 Eq.6 · §3.3.2 · §3.3.5</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>第 n 层的块选择提前在第 n−2 层算好，留出两个 MoE 块加一个注意力块的时间预取 KV；16 token × 256 维 × 1 字节 = 4 KiB，恰好一个 SSD 页；GPU 驱动的异步 I/O 与 HBM 中的热块缓存。</dd>
+<dt>数学 / 代码</dt><dd>延迟隐藏条件：预取时间 ≤ 被重叠的计算时间。</dd>
+<dt>课堂提问</dt><dd>lookahead 用的是 attention 之后、MoE 之前的 <span class="math">x′<sub>n−2</sub></span>，而不是本层输入 <span class="math">x<sub>n</sub></span>。这对选择质量可能有什么影响？为什么仍然可以接受？</dd>
+<dt>作业</dt><dd>估算 decode 一个 token 时每层、全模型需要读多少 KV；若全部未命中、单用户 100 tps，需要多大的 SSD 带宽？与 NVMe 实际带宽对比，说明 HBM 热块缓存的必要性。</dd>
+<dt>面试题</dt><dd>设计一个 HBM / DRAM / SSD 三级 KV 存储，要考虑哪些问题？</dd>
+<dt>主读</dt><dd>报告 §3.3.2 与 Figure 11、13</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U5 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U5 · Mixture of Experts</h3></div>
+<p class="unit-goal">理解 2.74T 总参数与 66B 激活参数是怎么来的，以及专家负载不均的各种解法。</p>
+
+<details class="lesson" data-id="L12">
+<summary><span class="no">L12</span><span class="ttl">MoE 基础：路由、Top-k、共享专家、总参与激活参</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.4.1 Eq.9 · §4.2</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>稀疏 FFN；sigmoid 亲和度 + top-k 选择 + 选中专家内归一化的门控（Eq.9）；共享专家与细粒度专家；M4 前 4 层为稠密层。</dd>
+<dt>数学 / 代码</dt><dd>实现一个 top-k MoE 层（token → expert 的 gather / scatter）。</dd>
+<dt>课堂提问</dt><dd>为什么激活参数决定推理 FLOPs，而总参数决定显存占用？</dd>
+<dt>作业</dt><dd>用 h、f、专家数、层数估算 M4 的总参数与激活参数，与报告的 2.74T / 66B 对照，指出差额来自哪些模块。</dd>
+<dt>面试题</dt><dd>MoE 的优缺点？共享专家起什么作用？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2401.06066">DeepSeekMoE</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L13">
+<summary><span class="no">L13</span><span class="ttl">负载均衡：辅助损失、无辅助损失偏置、Expert Choice</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.4.1 Eq.9–10</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>路由坍缩；Switch 辅助损失；偏置 <span class="math">b<sub>e</sub></span> 只影响"选谁"不影响"权重多少"；M4 用有界符号计数器自适应调步长；视觉 token 用块内 expert-choice 路由，且不计入负载统计。</dd>
+<dt>数学 / 代码</dt><dd>辅助损失 <span class="math">α · E · Σ<sub>e</sub> f<sub>e</sub>P<sub>e</sub></span>；模拟 1000 步偏置更新，观察专家负载方差的变化。</dd>
+<dt>课堂提问</dt><dd>Expert choice 路由用在自回归文本上为什么会有因果泄漏？M4 为什么只在视觉 token 上用它？</dd>
+<dt>作业</dt><dd>完成模拟；对比固定步长与"同向持续则加大步长"两种偏置更新的收敛速度。</dd>
+<dt>面试题</dt><dd>MoE 负载不均会造成什么后果？有哪些解决办法？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2408.15664">Auxiliary-Loss-Free Load Balancing</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L14">
+<summary><span class="no">L14</span><span class="ttl">专家并行与冗余专家（EPLB）</span><span class="tags"><span class="tag adv">进阶</span><span class="tag sec">§3.2.1 · §6.4.2</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>EP 的 all-to-all dispatch / combine；热点专家复制；把复制挪出关键路径；RL 中直接用 rollout 记录的真实路由来做负载均衡。</dd>
+<dt>数学 / 代码</dt><dd>给定每个专家的 token 计数，写一个贪心放置与复制算法（最长处理时间优先，LPT），计算最大负载与平均负载之比。</dd>
+<dt>课堂提问</dt><dd>为什么训练端不能像推理端那样随意复制专家？</dd>
+<dt>作业</dt><dd>完成 LPT 算法，并用 Zipf 分布的路由计数测试。</dd>
+<dt>面试题</dt><dd>MoE 用 EP 和用 TP 切分，通信模式有什么不同？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3</a> §3.4（推理部署与冗余专家）</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U6 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U6 · 推理系统</h3></div>
+<p class="unit-goal">读懂 Figure 1 的两个坐标轴：每卡吞吐和每用户速度，以及它们为何此消彼长。</p>
+
+<details class="lesson" data-id="L15">
+<summary><span class="no">L15</span><span class="ttl">推理服务：批处理、采样、PD 分离与 AFD</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§3.3.3 Eq.19–20 · §6.5.1</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>continuous batching 与 PagedAttention；prefill / decode 分离；Attention–FFN 分离（AFD）让小的注意力 micro-batch 喂饱大的专家 batch；采样配置 temperature = 1.0、top-p = 0.95；TTFT、TPOT 与吞吐。</dd>
+<dt>数学 / 代码</dt><dd>推导 Eq.19：<span class="math">I<sub>FFN</sub>(n) = I<sub>max</sub> · n/(n + n<sub>½</sub>)</span>，解释 n<sub>½</sub> 的物理含义；实现 temperature + top-p 采样。</dd>
+<dt>课堂提问</dt><dd>为什么 decode 时 MoE 的每个专家"吃不饱"？AFD 是怎么解决的？</dd>
+<dt>作业</dt><dd>完成推导与采样实现；解释为什么 M4 选 EP16 而不是 EP8 或 EP32。</dd>
+<dt>面试题</dt><dd>吞吐与延迟怎么权衡？PD 分离解决了什么问题？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2401.09670">DistServe</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L16">
+<summary><span class="no">L16</span><span class="ttl">投机解码与 MTP</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.4.3 · §6.4.2 Fig.27</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>先草拟再验证；接受准则 <span class="math">min(1, p/q)</span> 与残差分布；期望接受长度（EAL）；MTP 既是训练辅助目标也可作草稿；M4 换用 5 层稠密 DSpark 草稿模型，在 RL 中随策略协同训练，并用 Rollout Anchor Replay 在真实拒绝点上采样监督。</dd>
+<dt>数学 / 代码</dt><dd>证明投机采样的输出分布与目标模型完全一致；推导 <span class="math">EAL = (1 − α<sup>γ+1</sup>)/(1 − α)</span>。实现投机采样并用 10<sup>5</sup> 次采样做分布检验。</dd>
+<dt>课堂提问</dt><dd>为什么在 RL 过程中冻结草稿模型，接受长度会持续下降？</dd>
+<dt>作业</dt><dd>完成证明与实现。</dd>
+<dt>面试题</dt><dd>投机解码会改变输出分布吗？如何提高接受率？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2211.17192">Fast Inference via Speculative Decoding</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U7 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U7 · 优化器与数值精度</h3></div>
+<p class="unit-goal">Muon 是 2025–2026 年最热的优化器话题；FP4 训练与量化是推理成本的关键。</p>
+
+<details class="lesson" data-id="L17">
+<summary><span class="no">L17</span><span class="ttl">Adam / AdamW 与 ε 的隐藏作用</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§6.2.2 Eq.23–24</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>一阶动量、二阶矩、偏差修正、解耦权重衰减；LM head 的梯度 <span class="math">g<sub>t,k</sub> = −A<sub>t</sub>(𝟙[y<sub>t</sub>=k] − π(k))h<sub>t</sub></span>；ε 太小时，未被采样 token 的微小 softmax 残差会被放大成参数漂移。</dd>
+<dt>数学 / 代码</dt><dd>推导 Eq.23；分析 <span class="math">√v̂ ≪ ε</span> 与 <span class="math">√v̂ ≫ ε</span> 两种情形下的更新幅度。</dd>
+<dt>课堂提问</dt><dd>Adam 的更新幅度与梯度幅度大致无关，这在 RL 中为什么可能是坏事？</dd>
+<dt>作业</dt><dd>用一个玩具 softmax 策略做 REINFORCE，比较 ε = 1e-8 与 1e-5 时 LM head 中未采样行的漂移。</dd>
+<dt>面试题</dt><dd>AdamW 与 Adam + L2 正则有什么区别？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/1711.05101">Decoupled Weight Decay Regularization</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L18">
+<summary><span class="no">L18</span><span class="ttl">Muon：正交化更新与 Newton–Schulz 迭代</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.3 · 附录 C</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>Muon 的更新是动量矩阵的"符号"<span class="math">UVᵀ</span>；用奇数多项式迭代近似它；更新 RMS 对齐到 <span class="math">0.2√max(m,n)</span>；哪些参数用 Muon、哪些留给 AdamW；按语义切块分别正交化；M4 自定义 10 步系数以放大很小的奇异值。</dd>
+<dt>数学 / 代码</dt><dd>证明 <span class="math">UVᵀ</span> 是离梯度最近的正交矩阵；迭代 <span class="math">X ← aX + b(XXᵀ)X + c(XXᵀ)²X</span> 等价于对每个奇异值作用 <span class="math">f(σ) = aσ + bσ³ + cσ⁵</span>。用附录 C 的系数实现迭代并复现 Figure 5。</dd>
+<dt>课堂提问</dt><dd>为什么 embedding 和 LM head 不用 Muon？</dd>
+<dt>作业</dt><dd>复现 Figure 5（M4 系数 vs 经典 5 步系数）；说明为什么 RMS 对齐能让 AdamW 的超参数直接复用。</dd>
+<dt>面试题</dt><dd>Muon 和 Adam 的核心区别是什么？Muon 的计算开销在哪？</dd>
+<dt>主读</dt><dd><a href="https://kellerjordan.github.io/posts/muon/">Muon（Keller Jordan）</a>；<a href="https://arxiv.org/abs/2502.16982">Muon is Scalable for LLM Training</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L19">
+<summary><span class="no">L19</span><span class="ttl">学习率调度与训练稳定性：WSD、warmup、QK-Norm</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§4.2 · §2.3 · §5.2</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>WSD 与 cosine 的区别；warmup 的作用；QK-Norm 限制注意力 logit 的幅度；中训练每个阶段重新初始化优化器状态；loss spike 的常见成因（M4 声称全程无 spike）。</dd>
+<dt>数学 / 代码</dt><dd>画 WSD 与 cosine 曲线；证明 QK-Norm 后 logit 的上界。</dd>
+<dt>课堂提问</dt><dd>为什么 WSD 让"中途分叉出新阶段"（例如扩上下文）更方便？</dd>
+<dt>作业</dt><dd>完成作图与证明。</dd>
+<dt>面试题</dt><dd>训练出现 loss spike 怎么排查？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2404.06395">MiniCPM</a>（WSD 调度一节）</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L20">
+<summary><span class="no">L20</span><span class="ttl">低精度：BF16 / FP8 / FP4、master weights、QAT、随机舍入</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.4.2 · §6.2.2</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>浮点格式（E4M3、E5M2、E2M1）；block scaling；混合精度与 FP32 master weights；QAT 与 PTQ；前向量化、反向用反量化操作数做 BF16 GEMM；FP4 RL 中小更新被量化吞掉，可用随机舍入缓解。</dd>
+<dt>数学 / 代码</dt><dd>证明随机舍入无偏 <span class="math">E[SR(x)] = x</span>；实现 block-scaled FP4 量化–反量化并测误差；实现随机舍入。</dd>
+<dt>课堂提问</dt><dd>M4 要求反向复现前向的量化与舍入。如果前后向不一致，梯度会出什么问题？</dd>
+<dt>作业</dt><dd>完成证明与实现；比较 block 大小 16 与 32 的量化误差。</dd>
+<dt>面试题</dt><dd>FP8 训练要注意什么？PTQ 与 QAT 的区别？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>；<a href="https://arxiv.org/abs/2209.05433">FP8 Formats for Deep Learning</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U8 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U8 · 分布式训练</h3></div>
+<p class="unit-goal">读懂 Figure 7 的流水线图，并能为一个万亿参数模型设计并行方案。</p>
+
+<details class="lesson" data-id="L21">
+<summary><span class="no">L21</span><span class="ttl">五维并行：DP / ZeRO、TP、PP、EP、CP</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§3.2 · §3.2.3</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>每种并行切什么（数据、张量、层、专家、序列）以及对应的通信原语（all-reduce、all-gather、reduce-scatter、all-to-all、P2P）；ZeRO-1/2/3；上下文并行与稀疏注意力的负载均衡。</dd>
+<dt>数学 / 代码</dt><dd>ring all-reduce 通信量 <span class="math">2(p−1)/p · N</span>；各并行的显存与通信估算。</dd>
+<dt>课堂提问</dt><dd>为什么 TP 通常限制在单节点内？</dd>
+<dt>作业</dt><dd>为 M4 在 1024 卡上设计一套并行配置，写出理由与每卡显存估算。</dd>
+<dt>面试题</dt><dd>ZeRO-1/2/3 分别切了什么？</dd>
+<dt>主读</dt><dd><a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L22">
+<summary><span class="no">L22</span><span class="ttl">流水线调度与激活重计算</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§3.2 Fig.7</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>GPipe → 1F1B → interleaved 1F1B → 前反向合并以重叠通信；bubble 的来源；为什么 M4 选择性重计算而不把激活卸载到主机内存。</dd>
+<dt>数学 / 代码</dt><dd>推导 1F1B 与 interleaved 1F1B 的 bubble 比例；写一个小模拟器画出 1F1B 时间线。</dd>
+<dt>课堂提问</dt><dd>按 Figure 7 的配置（PP = 4、VPP = 2、8 个 micro-batch），理论 bubble 比例是多少？</dd>
+<dt>作业</dt><dd>完成模拟器。</dd>
+<dt>面试题</dt><dd>1F1B 相比 GPipe 省了什么？没省什么？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2104.04473">Efficient Large-Scale Language Model Training on GPU Clusters</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L23">
+<summary><span class="no">L23</span><span class="ttl">大规模训练工程：MFU、ETTR、容错与 checkpoint</span><span class="tags"><span class="tag adv">进阶</span><span class="tag sec">§3.2.4 Eq.18 · §6.4.3</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>MFU 与有效训练时间比；6N 规则；单次故障损失时间的分解 <span class="math">T<sub>lost</sub> = T<sub>detect</sub> + T<sub>diagnose</sub> + T<sub>restart</sub> + T<sub>reload</sub></span>；异步 checkpoint；"慢节点"根因定位。</dd>
+<dt>数学 / 代码</dt><dd>推导每 token 训练 FLOPs ≈ 6N（前向 2N、反向 4N）。</dd>
+<dt>课堂提问</dt><dd>同步训练中，为什么"等待最久的卡"往往不是故障源头？</dd>
+<dt>作业</dt><dd>用 66B 激活参数估算 M4 每 token 训练 FLOPs；给定吞吐与集群峰值，算 MFU。</dd>
+<dt>面试题</dt><dd>如何估算训练一个模型需要多少 GPU 小时？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2407.21783">The Llama 3 Herd of Models</a> §3.3（基础设施与可靠性）</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U9 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U9 · 原生多模态</h3></div>
+<p class="unit-goal">图像和视频怎样变成 LLM 能读的 token。</p>
+
+<details class="lesson" data-id="L24">
+<summary><span class="no">L24</span><span class="ttl">ViT、动态分辨率、3D RoPE 与视觉 token 压缩</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§2.2 Eq.7–8 · §4.2</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>patch embedding 等价于卷积；尺寸对齐到 28 像素；两帧时间合并 + 2×2 空间合并；3D RoPE 每轴 26 维；视觉 token 与文本交错；ViT 学习率为 LLM 的 1/10；CoCa 预训练。</dd>
+<dt>数学 / 代码</dt><dd>一张 H×W 图像产生 <span class="math">(H/28)(W/28)</span> 个 LLM token；实现 2D/3D RoPE。</dd>
+<dt>课堂提问</dt><dd>为什么 3D RoPE 能直接支持任意分辨率，而学习式绝对位置嵌入需要插值？</dd>
+<dt>作业</dt><dd>计算一张 1920×1080 图像和一段 8 帧 720p 视频各产生多少 LLM token。</dd>
+<dt>面试题</dt><dd>主流 VLM 压缩视觉 token 的方法有哪些？各有什么代价？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2409.12191">Qwen2-VL</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U10 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U10 · 数据与训练阶段</h3></div>
+<p class="unit-goal">预训练、中训练、SFT 各自解决什么问题，数据怎么配。</p>
+
+<details class="lesson" data-id="L25">
+<summary><span class="no">L25</span><span class="ttl">预训练数据工程：过滤、去重、去污染、配比</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§4.1 · §5.1</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>启发式与模型打分过滤；精确与模糊去重（MinHash-LSH）；基准去污染；数据配比与重平衡。报告外补充：BPE 分词器。</dd>
+<dt>数学 / 代码</dt><dd>证明 MinHash 碰撞概率等于 Jaccard 相似度；实现 MinHash 去重；训练一个迷你 BPE。</dd>
+<dt>课堂提问</dt><dd>为什么基准去污染直接决定一份技术报告的可信度？</dd>
+<dt>作业</dt><dd>完成两个实现；用 LSH 的 b、r 参数画出"相似度 → 被判重复概率"的 S 曲线。</dd>
+<dt>面试题</dt><dd>如何对 TB 级语料去重？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2107.06499">Deduplicating Training Data Makes Language Models Better</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L26">
+<summary><span class="no">L26</span><span class="ttl">中训练与 SFT：长度课程、回放、loss mask、推理强度</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§5.1–5.2</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>中训练衔接预训练与后训练分布；按长度分桶调采样比；回放预训练数据防遗忘；SFT 只对 assistant token 计损失，并屏蔽有缺陷的回合；ChatML；多 harness 训练；五档推理强度。</dd>
+<dt>数学 / 代码</dt><dd><span class="math">L<sub>SFT</sub> = −Σ<sub>t</sub> m<sub>t</sub> log π(y<sub>t</sub> | y<sub>&lt;t</sub>) / Σ m<sub>t</sub></span>；实现带 mask 的 SFT loss 与 ChatML 模板。</dd>
+<dt>课堂提问</dt><dd>为什么 SFT 被称为 RL 的"冷启动"？</dd>
+<dt>作业</dt><dd>完成实现；讨论按序列平均与按 token 平均的 loss 对长短样本的影响。</dd>
+<dt>面试题</dt><dd>SFT 之后为什么还要 RL？SFT 数据重质量还是重数量？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2203.02155">InstructGPT</a> §3</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U11 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U11 · 强化学习后训练</h3></div>
+<p class="unit-goal">面试最高频的一块。从策略梯度推到 CISPO，再到奖励设计和 RL 任务构造。</p>
+
+<details class="lesson" data-id="L27">
+<summary><span class="no">L27</span><span class="ttl">策略梯度基础：REINFORCE、baseline、优势函数</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§6.2.2 背景</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>把 LLM 看成策略；REINFORCE；baseline 降方差；优势函数；序列级奖励如何分配到 token。</dd>
+<dt>数学 / 代码</dt><dd>推导 <span class="math">∇J = E[Σ<sub>t</sub> ∇log π(y<sub>t</sub>) · A]</span>；证明 baseline 不引入偏差。在一个玩具序列任务上实现 REINFORCE。</dd>
+<dt>课堂提问</dt><dd>baseline 不改变期望梯度，为什么能降低方差？</dd>
+<dt>作业</dt><dd>完成推导与实现，比较有无 baseline 的梯度方差。</dd>
+<dt>面试题</dt><dd>推导策略梯度定理。</dd>
+<dt>主读</dt><dd><a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html">Spinning Up: Intro to Policy Optimization</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L28">
+<summary><span class="no">L28</span><span class="ttl">PPO → GRPO</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§6.2.3 Eq.25</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>重要性采样比；PPO 的 clip；KL 惩罚；critic 与 GAE；GRPO 用组内统计量替代 critic；DAPO 等变体的改动方向。</dd>
+<dt>数学 / 代码</dt><dd>PPO-clip 目标；GRPO 优势 <span class="math">A<sub>i</sub> = (R<sub>i</sub> − mean(R))/std(R)</span>。实现 PPO-clip 与 GRPO loss。</dd>
+<dt>课堂提问</dt><dd>PPO 的 clip 在 A &gt; 0 和 A &lt; 0 时分别限制了什么？</dd>
+<dt>作业</dt><dd>完成实现，画出 clip 目标对 ratio 的函数图像（分 A 正负）。</dd>
+<dt>面试题</dt><dd>GRPO 为什么不需要 value model？它的缺点是什么？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath</a> §4；<a href="https://arxiv.org/abs/1707.06347">PPO</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L29">
+<summary><span class="no">L29</span><span class="ttl">CISPO 与 off-policy 修正</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§6.2.2 Eq.21–22</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>推理引擎与训练引擎的策略不一致、异步 RL 的 staleness；CISPO 裁剪的是重要性权重（且 stop-gradient），而不是丢掉 token 的梯度；按全部 token 数归一化；M4 的 FP4 RL。</dd>
+<dt>数学 / 代码</dt><dd>对比 PPO 与 CISPO 的梯度：找出在 PPO 中梯度为 0、在 CISPO 中保留的 token。在同一批数据上实现并比较 PPO / GRPO / CISPO 的逐 token 梯度。</dd>
+<dt>课堂提问</dt><dd>为什么"Wait""However"这类低概率的反思 token 在 PPO 中容易被 clip 掉？</dd>
+<dt>作业</dt><dd>完成实现与对比。</dd>
+<dt>面试题</dt><dd>按序列归一化与按 token 归一化，对长回答的训练信号有什么不同影响？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2506.13585">MiniMax-M1</a>（CISPO 一节）</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L30">
+<summary><span class="no">L30</span><span class="ttl">奖励设计：可验证奖励、reward hacking、长度与轮次惩罚</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§6.2.3–6.2.4 Eq.26–31</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>可验证奖励（测试、状态检查、rubric）；行为惩罚；按推理强度条件化训练；长度惩罚系数随强度指数衰减；轮次惩罚；组内分位数相对惩罚；保证"成功样本永远排在失败样本前"。</dd>
+<dt>数学 / 代码</dt><dd>证明 <span class="math">C<sub>max</sub> &lt; 1</span> 时 Eq.31 成立；模拟重尾长度分布下绝对惩罚与分位数相对惩罚的信号差异。</dd>
+<dt>课堂提问</dt><dd>只惩罚长度时，模型为什么会转而"多调几次工具"？</dd>
+<dt>作业</dt><dd>完成证明与模拟。</dd>
+<dt>面试题</dt><dd>什么是 reward hacking？举两个例子并给出防御方法。</dd>
+<dt>主读</dt><dd><a href="https://lilianweng.github.io/posts/2024-11-28-reward-hacking/">Reward Hacking in RL（Lilian Weng）</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="X1">
+<summary><span class="no">X1</span><span class="ttl">RLHF 奖励模型与 DPO</span><span class="tags"><span class="tag ext">扩展</span><span class="tag sec">报告外</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>Bradley–Terry 偏好模型；奖励模型训练；KL 约束 RL 的闭式最优解；DPO 如何绕过奖励模型。</dd>
+<dt>数学 / 代码</dt><dd>从 <span class="math">π* ∝ π<sub>ref</sub> · exp(r/β)</span> 推出 DPO 损失；实现 DPO loss。</dd>
+<dt>课堂提问</dt><dd>DPO 的隐式奖励 <span class="math">β log(π/π<sub>ref</sub>)</span> 是从哪一步推出来的？</dd>
+<dt>作业</dt><dd>完成推导与实现。</dd>
+<dt>面试题</dt><dd>DPO 和 PPO 各适合什么场景？为什么做 agent 的团队普遍用 RLVR 而非 DPO？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L31">
+<summary><span class="no">L31</span><span class="ttl">RL 环境与任务合成：(Query, World, Verifier)</span><span class="tags"><span class="tag adv">进阶</span><span class="tag sec">§6.1</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>Harbor 任务三元组；verifier 的假阳性与假阴性；F2P / P2P 测试；trap（错误交付必须失败）与 alternative（合理变体必须通过）；Author → Solver → Reviewer 的上下文隔离；从线上失败中挖新任务。</dd>
+<dt>数学 / 代码</dt><dd>把 verifier 看成带噪声的奖励，分析 FP 率与 FN 率对期望梯度方向的影响。</dd>
+<dt>课堂提问</dt><dd>为什么 verifier 的假阳性比假阴性对 RL 更危险？</dd>
+<dt>作业</dt><dd>为一个小 Python 仓库的真实 bug 设计一个任务：instruction、测试、一个 trap、一个 alternative。</dd>
+<dt>面试题</dt><dd>如何构造可规模化、难以被 hack 的 agentic RL 环境？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2310.06770">SWE-bench</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U12 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U12 · 蒸馏与模型整合</h3></div>
+<p class="unit-goal">理解"scale in"：28 个专家如何合成一个模型。</p>
+
+<details class="lesson" data-id="L32">
+<summary><span class="no">L32</span><span class="ttl">知识蒸馏：正向 KL 与反向 KL，离线与 on-policy</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§6.3 背景</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>词级与序列级蒸馏；正向 KL 覆盖所有模式、反向 KL 寻找单一模式；exposure bias；on-policy 蒸馏让学生在自己访问的状态上被纠正。</dd>
+<dt>数学 / 代码</dt><dd>证明 <span class="math">E<sub>y∼π<sub>s</sub></sub>[log π<sub>s</sub>(y) − log π<sub>t</sub>(y)]</span> 是反向 KL 的无偏估计，并说明为什么只需采样 token 的 log-prob，而不需要全词表分布。</dd>
+<dt>课堂提问</dt><dd>on-policy 蒸馏为什么能缓解 exposure bias？</dd>
+<dt>作业</dt><dd>在一个双峰分布上分别最小化正向 KL 与反向 KL，画出学生分布的差异。</dd>
+<dt>面试题</dt><dd>蒸馏该用正向 KL 还是反向 KL？</dd>
+<dt>主读</dt><dd><a href="https://thinkingmachines.ai/blog/on-policy-distillation/">On-Policy Distillation（Thinking Machines）</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L33">
+<summary><span class="no">L33</span><span class="ttl">MOPD：多教师 on-policy 蒸馏</span><span class="tags"><span class="tag adv">进阶</span><span class="tag sec">§6.3 Eq.32–36</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>先分领域 RL、再合并；每个样本只由对应领域的专家打分；裁剪后的 log-prob 差作为 token 级优势放进 CISPO；领域采样权重的四个信号；Muon 动量从 0.95 降到 0.80 的原因；先学轨迹前缀、再逐步延长视野。</dd>
+<dt>数学 / 代码</dt><dd>推导 Eq.36：Nesterov 形式下当前梯度的权重为 <span class="math">1 − β²</span>；数值模拟不同 β 下归一化更新的随机游走位移，复现报告预测的 0.466×。</dd>
+<dt>课堂提问</dt><dd>为什么不直接把 28 个专家的权重平均（model merging）？</dd>
+<dt>作业</dt><dd>完成推导与模拟；解释为什么轨迹后段的教师 log-prob 会带系统性偏差。</dd>
+<dt>面试题</dt><dd>多领域能力冲突时怎么合并？比较混合数据 RL、模型合并与 MOPD。</dd>
+<dt>主读</dt><dd><a href="https://huggingface.co/papers/2606.30406">MOPD: Multi-Teacher On-Policy Distillation</a></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U13 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U13 · RL 训练系统</h3></div>
+<p class="unit-goal">让上面的算法在万亿参数模型和数千个 agent 沙箱上真正跑起来。</p>
+
+<details class="lesson" data-id="L34">
+<summary><span class="no">L34</span><span class="ttl">RL 系统：rollout、异步、staleness、前缀树训练</span><span class="tags"><span class="tag adv">进阶</span><span class="tag sec">§6.4</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>rollout 与训练共用一池卡并热切换角色；新权重使 KV cache 失效，必须重新 prefill；窗口化 FIFO 与 off-policy staleness；长尾轨迹；前缀共享的树形训练（Tree-MSA）在损失上与逐条展开等价；delta 权重切换；用推理网关接入任意 agent harness。</dd>
+<dt>数学 / 代码</dt><dd>构造树形 attention mask，验证其 logits 与逐条展开序列完全一致。</dd>
+<dt>课堂提问</dt><dd>报告说 RL rollout 是"封闭系统"，所以负载可以预测。线上服务为什么做不到？</dd>
+<dt>作业</dt><dd>完成树形 mask 实现；估算一个三分支轨迹树用前缀共享能省多少计算。</dd>
+<dt>面试题</dt><dd>同步 RL 与异步 RL 的利弊？如何处理长尾 rollout？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2409.19256">HybridFlow (verl)</a>；报告 §6.4.1–6.4.2</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<!-- ============ U14 ============ -->
+<section class="unit">
+<div class="unit-head"><h3>U14 · 评测与总复习</h3></div>
+<p class="unit-goal">学会读 Table 2，并把整门课串起来。</p>
+
+<details class="lesson" data-id="L35">
+<summary><span class="no">L35</span><span class="ttl">评测方法论：pass@k、Arena、harness 差异</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§6.5 · 附录 B</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>pass@1 与 pass@k 的无偏估计；Arena 的 Bradley–Terry / Elo 评分；LLM 作为评委；不同 harness 下分数为何不可直接比较；推理强度与 token 的帕累托曲线（Figure 28）；数据污染。</dd>
+<dt>数学 / 代码</dt><dd>推导 <span class="math">pass@k = 1 − C(n−c, k) / C(n, k)</span>，实现数值稳定版本。</dd>
+<dt>课堂提问</dt><dd>附录 B 中哪些对比用了不同的 harness 或不同的测试集？这会怎样影响 Table 2 的解读？</dd>
+<dt>作业</dt><dd>完成实现；从 Table 2 挑三行，写出你认为可比与不可比的理由。</dd>
+<dt>面试题</dt><dd>如何评估一个 agent 模型？</dd>
+<dt>主读</dt><dd><a href="https://arxiv.org/abs/2107.03374">Evaluating LLMs Trained on Code</a> §2.1</dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+
+<details class="lesson" data-id="L36">
+<summary><span class="no">L36</span><span class="ttl">总复习与模拟面试</span><span class="tags"><span class="tag core">核心</span><span class="tag sec">§7 · 全文</span></span></summary>
+<div class="lesson-body"><dl>
+<dt>你会学到</dt><dd>用报告 §7 的局限反推下一代模型可能的方向；把 37 课的内容压缩成一张面试速查表。</dd>
+<dt>数学 / 代码</dt><dd>限时手推三题、手写两段代码（从全课程随机抽取）。</dd>
+<dt>课堂提问</dt><dd>覆盖全部单元的交错测验。</dd>
+<dt>作业</dt><dd>45 分钟模拟面试（我扮演面试官）；用 10 分钟讲清 M4 的一个创新点并接受追问。</dd>
+<dt>面试题</dt><dd>"读过最近哪篇技术报告？讲讲它最重要的设计决策。"</dd>
+<dt>主读</dt><dd>你的全部作业与 <code>learning-records/</code></dd>
+</dl><label class="done-toggle"><input type="checkbox"> 已完成</label></div>
+</details>
+</section>
+
+<h2>五、不单独授课的内容</h2>
+<ul>
+  <li><strong>§6.6 真实任务案例</strong>（石拱桥、提花织机、游戏、滑雪模拟器）：展示能力，不涉及新方法，自读即可。</li>
+  <li><strong>§3.3.4 功耗感知调度、§3.3.5 persistent megakernel</strong>：芯片级工程，L07 和 L15 里各用一段讲直觉。</li>
+  <li><strong>§3.2.2 ViT 负载均衡、§6.4.4 AFlow 三层架构</strong>：工程细节，在 L14、L34 中顺带提到。</li>
+</ul>
+
+<h2>六、下一步</h2>
+<p>第一课是 <strong><a href="../lessons/0001-baseline-quiz.html">L00 摸底测验</a></strong>。测验结果决定我们从 L01 开始逐课推进，还是跳过你已经掌握的部分。</p>
+<div class="box ask"><span class="label">随时提问</span>任何一课没看懂，直接在对话里问我。我是你的导师，可以换个角度重讲、补推导，或者再出几道练习题。</div>
+
+<p class="foot">资料清单见 <code>RESOURCES.md</code>；学习目标见 <code>MISSION.md</code>。进度勾选只保存在本机浏览器。</p>
+</main>
+</body>
+</html>

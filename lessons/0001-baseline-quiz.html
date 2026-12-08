@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L00 摸底测验与报告全景 · M4 精读</title>
+<style data-asset="course.css">
+/* 课程共享样式：所有 lessons/ 与 reference/ 页面都链接此文件。
+   字体从 Google Fonts 加载，失败时回落到系统中文字体。 */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --bg: #fbfaf6;
+  --surface: #f3f1ea;
+  --fg: #1d1b18;
+  --muted: #6a645b;
+  --rule: #e2ddd2;
+  --accent: #a3361a;
+  --accent-soft: #f6e4dc;
+  --adv: #3f5d7a;
+  --adv-soft: #e3eaf1;
+  --ok: #2f6b3a;
+  --ok-soft: #e2efe3;
+  --bad: #9b2c2c;
+  --bad-soft: #f6e1e1;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --measure: 46rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161513;
+    --surface: #1f1d1a;
+    --fg: #e9e5dc;
+    --muted: #a29b8f;
+    --rule: #33302b;
+    --accent: #ef9a76;
+    --accent-soft: #3a241c;
+    --adv: #9fbbd6;
+    --adv-soft: #1f2a35;
+    --ok: #8fcb98;
+    --ok-soft: #1d2c20;
+    --bad: #f0a0a0;
+    --bad-soft: #351d1d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161513;
+  --surface: #1f1d1a;
+  --fg: #e9e5dc;
+  --muted: #a29b8f;
+  --rule: #33302b;
+  --accent: #ef9a76;
+  --accent-soft: #3a241c;
+  --adv: #9fbbd6;
+  --adv-soft: #1f2a35;
+  --ok: #8fcb98;
+  --ok-soft: #1d2c20;
+  --bad: #f0a0a0;
+  --bad-soft: #351d1d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.8;
+}
+.page { max-width: var(--measure); margin: 0 auto; padding: 3rem 16px 5rem; }
+
+/* 标题 */
+.kicker { font-family: var(--sans); font-size: .8rem; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; margin: 0 0 .5rem; }
+h1, h2, h3, h4 { font-family: var(--sans); line-height: 1.35; font-weight: 700; }
+h1 { font-size: 2.1rem; margin: 0 0 .75rem; letter-spacing: -.01em; }
+h2 { font-size: 1.35rem; margin: 3.25rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.08rem; margin: 2rem 0 .6rem; }
+h4 { font-size: .95rem; margin: 1.2rem 0 .3rem; color: var(--muted); font-weight: 500; }
+.lede { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.5rem; }
+.meta { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+
+p { margin: 0 0 1rem; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+strong { font-weight: 700; }
+ul, ol { padding-left: 1.4rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+
+/* 代码与公式 */
+code, kbd { font-family: var(--mono); font-size: .86em; background: var(--surface); padding: .1em .35em; border-radius: 4px; }
+pre { font-family: var(--mono); font-size: .84rem; line-height: 1.6; background: var(--surface); padding: 1rem 1.1rem; border-radius: 8px; overflow-x: auto; border: 1px solid var(--rule); }
+pre code { background: none; padding: 0; font-size: inherit; }
+.math { font-family: var(--serif); font-style: italic; white-space: nowrap; }
+.eq { text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.15rem; margin: 1.1rem 0; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+
+/* 表格 */
+.table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: .88rem; line-height: 1.55; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 500; color: var(--muted); border-bottom: 1.5px solid var(--fg); white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 标签 */
+.tag { display: inline-block; font-family: var(--sans); font-size: .72rem; font-weight: 500; padding: .05rem .5rem; border-radius: 999px; line-height: 1.6; vertical-align: .12em; white-space: nowrap; }
+.tag.core { background: var(--accent-soft); color: var(--accent); }
+.tag.adv { background: var(--adv-soft); color: var(--adv); }
+.tag.ext { background: var(--surface); color: var(--muted); border: 1px solid var(--rule); }
+.tag.sec { background: transparent; color: var(--muted); border: 1px solid var(--rule); font-family: var(--mono); }
+
+/* 提示框：课堂提问 / 作业 / 面试 / 原始资料 / 提问提醒 */
+.box { border-left: 3px solid var(--rule); padding: .7rem 1rem; margin: 1rem 0; background: var(--surface); border-radius: 0 8px 8px 0; }
+.box > :last-child { margin-bottom: 0; }
+.box .label { font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .06em; display: block; margin-bottom: .25rem; }
+.box.ask { border-color: var(--accent); }
+.box.ask .label { color: var(--accent); }
+.box.hw { border-color: var(--adv); }
+.box.hw .label { color: var(--adv); }
+.box.iq { border-color: var(--fg); }
+.box.src { border-color: var(--ok); }
+.box.src .label { color: var(--ok); }
+.box.teacher { border-color: var(--muted); font-family: var(--sans); font-size: .9rem; }
+
+/* 课程条目（大纲页） */
+.unit { margin: 2.5rem 0 0; }
+.unit-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin-bottom: .4rem; }
+.unit-head h3 { margin: 0; }
+.unit-goal { color: var(--muted); font-size: .95rem; margin: 0 0 .75rem; }
+details.lesson { border-top: 1px solid var(--rule); }
+details.lesson:last-of-type { border-bottom: 1px solid var(--rule); }
+details.lesson > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 3.2rem 1fr auto; gap: .5rem; align-items: baseline; padding: .7rem 0; font-family: var(--sans); }
+details.lesson > summary::-webkit-details-marker { display: none; }
+details.lesson > summary .no { font-family: var(--mono); color: var(--muted); font-size: .85rem; }
+details.lesson > summary .ttl { font-weight: 500; line-height: 1.5; }
+details.lesson > summary .tags { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+details.lesson > summary:hover .ttl { color: var(--accent); }
+details.lesson[open] > summary .ttl { color: var(--accent); }
+details.lesson.done > summary .no::before { content: "✓ "; color: var(--ok); }
+details.lesson.done > summary .ttl { color: var(--muted); }
+.lesson-body { padding: 0 0 1.1rem 3.7rem; font-size: .95rem; }
+.lesson-body dl { margin: 0; display: grid; grid-template-columns: 5.2rem 1fr; gap: .35rem 1rem; }
+.lesson-body dt { font-family: var(--sans); font-size: .8rem; color: var(--muted); padding-top: .2rem; }
+.lesson-body dd { margin: 0; }
+.lesson-body .done-toggle { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-top: .7rem; display: inline-flex; gap: .4rem; align-items: center; cursor: pointer; }
+
+/* 学习路径 */
+.phases { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: 1rem 0 1.5rem; font-family: var(--sans); }
+.phase { background: var(--surface); border-radius: 8px; padding: .75rem .8rem; border-top: 3px solid var(--accent); position: relative; }
+.phase:nth-child(2) { border-top-color: color-mix(in srgb, var(--accent) 80%, var(--adv)); }
+.phase:nth-child(3) { border-top-color: color-mix(in srgb, var(--accent) 55%, var(--adv)); }
+.phase:nth-child(4) { border-top-color: color-mix(in srgb, var(--accent) 30%, var(--adv)); }
+.phase:nth-child(5) { border-top-color: var(--adv); }
+.phase .ph { font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
+.phase .pt { font-weight: 700; font-size: .95rem; margin: .1rem 0 .35rem; line-height: 1.35; }
+.phase ul { list-style: none; padding: 0; margin: 0; font-size: .8rem; line-height: 1.6; color: var(--muted); }
+.phase .wk { font-size: .75rem; margin-top: .4rem; color: var(--fg); }
+
+/* 每课流程 */
+.flow { counter-reset: step; list-style: none; padding: 0; display: grid; gap: .6rem; }
+.flow li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; gap: .5rem; margin: 0; }
+.flow li::before { content: counter(step); font-family: var(--mono); font-size: .85rem; color: var(--bg); background: var(--accent); border-radius: 50%; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; margin-top: .2rem; }
+.flow b { font-family: var(--sans); }
+
+/* 数字卡片 */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0 1.5rem; font-family: var(--sans); }
+.stat { background: var(--surface); border-radius: 8px; padding: .7rem .8rem; }
+.stat .v { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat .k { font-size: .78rem; color: var(--muted); line-height: 1.45; margin-top: .2rem; }
+
+/* 测验组件（lessons 使用） */
+.quiz { margin: 1.25rem 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: 10px; font-family: var(--sans); font-size: .95rem; }
+.quiz .q { font-weight: 500; margin-bottom: .6rem; }
+.quiz button.opt { display: block; width: 100%; text-align: left; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: .55rem .8rem; margin: .35rem 0; cursor: pointer; }
+.quiz button.opt:hover { border-color: var(--accent); }
+.quiz button.opt.right { background: var(--ok-soft); border-color: var(--ok); }
+.quiz button.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.quiz .why { display: none; margin-top: .6rem; color: var(--muted); font-size: .9rem; }
+.quiz.answered .why { display: block; }
+.quiz .qhead { display: flex; gap: .6rem; align-items: baseline; font-size: .78rem; color: var(--muted); margin-bottom: .2rem; }
+.quiz .qhead .qno { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+.quiz button.opt .key { font-family: var(--mono); font-weight: 600; color: var(--muted); margin-right: .65rem; }
+.quiz:not(.answered) button.opt:disabled { opacity: .5; cursor: not-allowed; }
+.quiz:not(.answered) button.opt:disabled:hover { border-color: var(--rule); }
+.quiz.answered button.opt { cursor: default; }
+.quiz.answered button.opt:not(.right):not(.wrong):hover { border-color: var(--rule); }
+.quiz .conf { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .1rem 0 .45rem; font-size: .82rem; color: var(--muted); }
+.quiz .conf button { font: inherit; padding: .1rem .75rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); cursor: pointer; }
+.quiz .conf button:hover:not(:disabled) { border-color: var(--accent); }
+.quiz .conf button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.quiz .conf button:disabled { cursor: default; }
+.quiz .conf button:disabled[aria-pressed="false"] { opacity: .45; }
+.quiz .verdict { font-weight: 700; margin: 0 0 .3rem; }
+.quiz .verdict.ok { color: var(--ok); }
+.quiz .verdict.no { color: var(--bad); }
+.quiz .why p { margin: 0 0 .45rem; }
+.quiz .why .goto { font-size: .82rem; }
+
+/* 自评问卷 */
+.survey { font-family: var(--sans); font-size: .92rem; margin: 1rem 0 1.5rem; }
+.survey fieldset { border: 0; padding: .55rem 0; margin: 0; border-bottom: 1px dashed var(--rule); }
+.survey legend { float: left; width: 100%; font-weight: 500; padding: 0; margin-bottom: .25rem; }
+.survey label { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem 1rem .15rem 0; cursor: pointer; }
+.survey input { accent-color: var(--accent); }
+
+/* 测验汇总面板 */
+.quiz-report { border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; background: var(--surface); font-family: var(--sans); font-size: .92rem; margin: 1.25rem 0; }
+.quiz-report .progress { margin: 0 0 .25rem; color: var(--muted); font-size: .82rem; }
+.quiz-report .score-line { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; margin-bottom: .6rem; }
+.quiz-report .score { font-family: var(--serif); font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.quiz-report .score-note { color: var(--muted); font-size: .85rem; }
+.quiz-report pre.result { white-space: pre-wrap; word-break: break-all; font-size: .78rem; background: var(--bg); max-height: 18rem; margin: .6rem 0; }
+.quiz-report .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.quiz-report .copy-status { color: var(--ok); font-size: .82rem; }
+.btn { font: inherit; font-family: var(--sans); font-size: .88rem; padding: .35rem .95rem; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+
+/* 脚本未运行时的提示（quiz.js 启动后会移除） */
+.js-warning { border-left-color: var(--bad); font-family: var(--sans); font-size: .9rem; }
+.js-warning .label { color: var(--bad); }
+
+/* 课内导航 */
+.crumbs { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-bottom: 2rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.crumbs a { text-decoration: none; }
+details.reveal { font-family: var(--sans); font-size: .92rem; margin: .6rem 0 0; }
+details.reveal > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+details.reveal[open] > summary { margin-bottom: .4rem; }
+
+/* 页脚 */
+.foot { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: .82rem; color: var(--muted); }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .page { padding-top: 2rem; }
+  h1 { font-size: 1.7rem; }
+  .phases { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  details.lesson > summary { grid-template-columns: 2.6rem 1fr; }
+  details.lesson > summary .tags { grid-column: 2; justify-content: flex-start; }
+  .lesson-body { padding-left: 0; }
+  .lesson-body dl { grid-template-columns: 1fr; gap: 0; }
+  .lesson-body dt { padding-top: .6rem; }
+}
+
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .page { max-width: none; padding: 0; }
+  a { color: inherit; }
+  .no-print, .done-toggle { display: none !important; }
+  .quiz .why { display: block; }
+  .quiz .conf, .quiz-report .actions, .survey { display: none; }
+  .quiz, .quiz-report { break-inside: avoid; }
+  details.lesson, .box, .phase, .stat { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+</style>
+<script data-asset="quiz.js">
+// 测验组件：单选题 + 把握程度 + 即时反馈 + 成绩汇总。所有 lesson 共用。
+//
+// 标记约定：
+//   <section data-quiz-set="L00" data-confidence>      一组题；有 data-confidence 时须先选把握程度再作答
+//     <div class="quiz" data-qid="01" data-answer="2" data-group="阶段一" data-ref="L01">
+//       <p class="q">题干</p>
+//       <button class="opt">选项</button> …            选项顺序即 A/B/C/D，data-answer 从 0 开始
+//       <div class="why">解析</div>
+//     </div>
+//   </section>
+//   <form class="survey" data-survey="L00">              可选：自评问卷，fieldset[data-key][data-label] 内放 radio
+//   <div class="quiz-report" data-report="L00"></div>    可选：汇总面板，生成可复制的结果文本
+//
+// 作答记录保存在本机 localStorage，刷新页面后保留；汇总面板里的「重做」会清空该组记录。
+(function () {
+  var KEY = "m4course.quiz.v1";
+  var LETTERS = "ABCDEFGH";
+  var LEVELS = ["有把握", "不太确定", "纯猜"];
+
+  function loadAll() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveAll(all) {
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* 隐私模式等情况下只在本页内生效 */ }
+  }
+  var all = loadAll();
+  function stateOf(setId) {
+    all[setId] = all[setId] || { ans: {}, survey: {} };
+    return all[setId];
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  // ---------- 单题 ----------
+  function setupCard(card, setId, needConf, onChange) {
+    var qid = card.getAttribute("data-qid");
+    var answer = parseInt(card.getAttribute("data-answer"), 10);
+    var opts = Array.prototype.slice.call(card.querySelectorAll("button.opt"));
+    var why = card.querySelector(".why");
+    var verdict = el("p", "verdict");
+    verdict.setAttribute("aria-live", "polite");
+    if (why) why.insertBefore(verdict, why.firstChild);
+
+    opts.forEach(function (b, i) {
+      b.type = "button";
+      b.insertBefore(el("span", "key", LETTERS[i]), b.firstChild);
+    });
+
+    var conf = null, confBtns = [];
+    if (needConf) {
+      conf = el("div", "conf");
+      conf.appendChild(el("span", "conf-label", "先选把握程度："));
+      LEVELS.forEach(function (lv) {
+        var b = el("button", null, lv);
+        b.type = "button";
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", function () {
+          if (card.classList.contains("answered")) return;
+          confBtns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          card.setAttribute("data-conf", lv);
+          opts.forEach(function (o) { o.disabled = false; });
+        });
+        confBtns.push(b);
+        conf.appendChild(b);
+      });
+      opts[0].parentNode.insertBefore(conf, opts[0]);
+      opts.forEach(function (o) { o.disabled = true; });
+    }
+
+    function render(pick, lv) {
+      card.classList.add("answered");
+      card.setAttribute("data-conf", lv || "");
+      opts.forEach(function (o, i) {
+        o.disabled = true;
+        if (i === answer) o.classList.add("right");
+        if (i === pick && pick !== answer) o.classList.add("wrong");
+      });
+      confBtns.forEach(function (x) { x.disabled = true; x.setAttribute("aria-pressed", String(x.textContent === lv)); });
+      var ok = pick === answer;
+      verdict.className = "verdict " + (ok ? "ok" : "no");
+      verdict.textContent = ok ? "✓ 答对了" : "✗ 正确答案是 " + LETTERS[answer];
+    }
+
+    opts.forEach(function (o, i) {
+      o.addEventListener("click", function () {
+        if (card.classList.contains("answered")) return;
+        var lv = card.getAttribute("data-conf") || "";
+        if (needConf && !lv) return;
+        stateOf(setId).ans[qid] = { pick: i, conf: lv };
+        saveAll(all);
+        render(i, lv);
+        onChange();
+      });
+    });
+
+    var saved = stateOf(setId).ans[qid];
+    if (saved) render(saved.pick, saved.conf);
+
+    return {
+      qid: qid, answer: answer,
+      group: card.getAttribute("data-group") || "",
+      ref: card.getAttribute("data-ref") || ""
+    };
+  }
+
+  // ---------- 自评问卷 ----------
+  function setupSurvey(form, setId, onChange) {
+    var st = stateOf(setId).survey;
+    form.querySelectorAll("input[type=radio]").forEach(function (r) {
+      var key = r.closest("fieldset").getAttribute("data-key");
+      if (st[key] === r.value) r.checked = true;
+      r.addEventListener("change", function () {
+        if (!r.checked) return;
+        stateOf(setId).survey[key] = r.value;
+        saveAll(all);
+        onChange();
+      });
+    });
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+  }
+
+  function surveyLines(setId) {
+    var form = document.querySelector('form.survey[data-survey="' + setId + '"]');
+    if (!form) return [];
+    var st = stateOf(setId).survey;
+    var parts = [];
+    form.querySelectorAll("fieldset[data-key]").forEach(function (fs) {
+      var k = fs.getAttribute("data-key");
+      parts.push((fs.getAttribute("data-label") || k) + "：" + (st[k] || "未填"));
+    });
+    return parts.length ? ["自评｜" + parts.join("；")] : [];
+  }
+
+  // ---------- 汇总面板 ----------
+  function setupReport(box, setId, cards, title, onReset) {
+    var head = el("p", "progress");
+    var score = el("div", "score-line");
+    var tableWrap = el("div", "table-wrap");
+    var pre = el("pre", "result");
+    var actions = el("div", "actions");
+    var copyBtn = el("button", "btn", "复制结果");
+    var resetBtn = el("button", "btn ghost", "清空重做");
+    var status = el("span", "copy-status");
+    status.setAttribute("aria-live", "polite");
+    copyBtn.type = resetBtn.type = "button";
+    actions.appendChild(copyBtn);
+    actions.appendChild(resetBtn);
+    actions.appendChild(status);
+    [head, score, tableWrap, pre, actions].forEach(function (n) { box.appendChild(n); });
+
+    copyBtn.addEventListener("click", function () {
+      var text = pre.textContent;
+      function fallback() {
+        var r = document.createRange();
+        r.selectNodeContents(pre);
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        status.textContent = ok ? "已复制，粘贴到对话里发给老师" : "已选中文本，请按 ⌘C / Ctrl+C 复制";
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () {
+          status.textContent = "已复制，粘贴到对话里发给老师";
+        }, fallback);
+      } else fallback();
+    });
+
+    // 点两次才清空。不用 confirm()，有些查看器会直接屏蔽弹窗
+    var armed = null;
+    resetBtn.addEventListener("click", function () {
+      if (!armed) {
+        resetBtn.textContent = "再点一次确认清空";
+        armed = setTimeout(function () { armed = null; resetBtn.textContent = "清空重做"; }, 4000);
+        return;
+      }
+      clearTimeout(armed);
+      onReset();
+    });
+
+    function update() {
+      var ans = stateOf(setId).ans;
+      var done = 0, right = 0, sure = 0, lucky = 0, groups = [], byGroup = {};
+      var perQ = [];
+      cards.forEach(function (c) {
+        var a = ans[c.qid];
+        if (!byGroup[c.group]) { byGroup[c.group] = { n: 0, ok: 0, refs: [] }; groups.push(c.group); }
+        var g = byGroup[c.group];
+        g.n++;
+        if (!a) { perQ.push(c.qid + "—"); return; }
+        done++;
+        var ok = a.pick === c.answer;
+        if (ok) { right++; g.ok++; }
+        if (ok && a.conf === "有把握") sure++;
+        else {
+          // 答错或没把握答对，都算作需要精讲
+          if (ok) lucky++;
+          if (g.refs.indexOf(c.ref) < 0) g.refs.push(c.ref);
+        }
+        perQ.push(c.qid + LETTERS[a.pick] + (ok ? "✓" : "✗") + (a.conf || ""));
+      });
+
+      head.textContent = "已答 " + done + " / " + cards.length;
+      score.innerHTML = "";
+      if (done === cards.length) {
+        score.appendChild(el("span", "score", right + " / " + cards.length));
+        score.appendChild(el("span", "score-note", "有把握且答对 " + sure + " 题 · 不确定但答对 " + lucky + " 题"));
+      } else {
+        score.appendChild(el("span", "score-note", "全部答完后显示总分和各阶段得分。"));
+      }
+
+      tableWrap.innerHTML = "";
+      if (done === cards.length) {
+        var t = el("table");
+        var tr = el("tr");
+        ["范围", "得分", "要精讲的课（答错或没把握）"].forEach(function (h, i) {
+          var th = el("th", i === 1 ? "num" : null, h);
+          tr.appendChild(th);
+        });
+        var thead = el("thead"); thead.appendChild(tr); t.appendChild(thead);
+        var tb = el("tbody");
+        groups.forEach(function (gname) {
+          var g = byGroup[gname];
+          var row = el("tr");
+          row.appendChild(el("td", null, gname));
+          row.appendChild(el("td", "num", g.ok + " / " + g.n));
+          row.appendChild(el("td", null, g.refs.length ? g.refs.join("、") : "—"));
+          tb.appendChild(row);
+        });
+        t.appendChild(tb);
+        tableWrap.appendChild(t);
+      }
+
+      var lines = ["【" + title + "】"].concat(surveyLines(setId));
+      lines.push("得分 " + right + "/" + cards.length + "（已答 " + done + "）｜有把握且答对 " + sure + "｜不确定但答对 " + lucky);
+      groups.forEach(function (gname) {
+        lines.push(gname + " " + byGroup[gname].ok + "/" + byGroup[gname].n);
+      });
+      lines.push("逐题 " + perQ.join(" "));
+      pre.textContent = lines.join("\n");
+    }
+    update();
+    return update;
+  }
+
+  function init() {
+    // 脚本能跑到这里，就撤掉「脚本没运行」的提示
+    document.querySelectorAll(".js-warning").forEach(function (n) { n.remove(); });
+    document.querySelectorAll("[data-quiz-set]").forEach(function (set) {
+      var setId = set.getAttribute("data-quiz-set");
+      var needConf = set.hasAttribute("data-confidence");
+      var form = document.querySelector('form.survey[data-survey="' + setId + '"]');
+      var report = document.querySelector('.quiz-report[data-report="' + setId + '"]');
+      // 记下原始标记。「清空重做」时原地恢复，因为有些查看器里 location.reload() 不生效
+      var blankSet = set.innerHTML;
+      var blankForm = form ? form.innerHTML : "";
+
+      function mount() {
+        var update = function () {};
+        var cards = Array.prototype.map.call(set.querySelectorAll(".quiz[data-qid]"), function (card) {
+          return setupCard(card, setId, needConf, function () { update(); });
+        });
+        if (form) setupSurvey(form, setId, function () { update(); });
+        if (report) {
+          update = setupReport(report, setId, cards,
+            report.getAttribute("data-title") || setId + " 测验结果", reset);
+        }
+      }
+      function reset() {
+        delete all[setId];
+        saveAll(all);
+        set.innerHTML = blankSet;
+        if (form) form.innerHTML = blankForm;
+        if (report) report.innerHTML = "";
+        mount();
+        (form || set).scrollIntoView({ block: "start" });
+      }
+      mount();
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</head>
+<body>
+<main class="page">
+
+<nav class="crumbs no-print"><a href="../reference/syllabus.html">← 课程大纲</a><span>阶段一 · U0 导论与摸底</span></nav>
+
+<p class="kicker">L00 · 导论与摸底</p>
+<h1>摸底测验与报告全景</h1>
+<p class="lede">先测，后读。15 道题覆盖整门课，用来找到你的起点。做完题再看 M4 的全景图和训练流水线。</p>
+<p class="meta">约 40 分钟 · 主读：报告 §1（p.3–4）与 Figure 2</p>
+
+<div class="box js-warning"><span class="label">页面脚本没有运行</span>测验需要 JavaScript。如果你看到这段提示，请换一个浏览器打开本文件（例如在终端运行 <code>open lessons/0001-baseline-quiz.html</code>）。</div>
+
+<div class="box teacher"><span class="label">老师的话</span>这次测验不计分，只用来定位。规则只有三条：不查资料；不确定就如实选「不太确定」或「纯猜」，然后照样选一个答案；做完前不要往下翻。猜对的题我会当作没掌握来安排。</div>
+
+<h2>一、自评（1 分钟）</h2>
+<form class="survey" data-survey="L00">
+  <fieldset data-key="tf" data-label="Transformer">
+    <legend>1. 你写过 Transformer 吗？</legend>
+    <label><input type="radio" name="tf" value="没写过"> 没写过</label>
+    <label><input type="radio" name="tf" value="跟着教程写过"> 跟着教程写过</label>
+    <label><input type="radio" name="tf" value="从零独立写过"> 从零独立写过</label>
+  </fieldset>
+  <fieldset data-key="rl" data-label="强化学习">
+    <legend>2. 强化学习学到哪一步？</legend>
+    <label><input type="radio" name="rl" value="没接触过"> 没接触过</label>
+    <label><input type="radio" name="rl" value="知道策略梯度"> 知道策略梯度</label>
+    <label><input type="radio" name="rl" value="推导过 PPO"> 推导过 PPO</label>
+  </fieldset>
+  <fieldset data-key="env" data-label="PyTorch">
+    <legend>3. 本机的 PyTorch 环境？</legend>
+    <label><input type="radio" name="env" value="还没装"> 还没装</label>
+    <label><input type="radio" name="env" value="只有 CPU"> 只有 CPU</label>
+    <label><input type="radio" name="env" value="能用 GPU 或 MPS"> 能用 GPU 或 Apple MPS</label>
+  </fieldset>
+  <fieldset data-key="time" data-label="每周时间">
+    <legend>4. 每周能投入多少时间？</legend>
+    <label><input type="radio" name="time" value="3 小时以内"> 3 小时以内</label>
+    <label><input type="radio" name="time" value="3–6 小时"> 3–6 小时</label>
+    <label><input type="radio" name="time" value="6–10 小时"> 6–10 小时</label>
+    <label><input type="radio" name="time" value="10 小时以上"> 10 小时以上</label>
+  </fieldset>
+  <fieldset data-key="role" data-label="目标方向">
+    <legend>5. 目标岗位偏哪边？</legend>
+    <label><input type="radio" name="role" value="算法 / 研究"> 算法 / 研究</label>
+    <label><input type="radio" name="role" value="训练 / 推理 infra"> 训练 / 推理 infra</label>
+    <label><input type="radio" name="role" value="两边都要"> 两边都要</label>
+  </fieldset>
+</form>
+
+<h2>二、15 道摸底题</h2>
+<p>每题先点把握程度，选项才会解锁。选完立刻显示对错和解析，解析末尾注明这一点在哪一课精讲。</p>
+
+<section data-quiz-set="L00" data-confidence>
+
+<h3>阶段一 · Transformer 基础</h3>
+
+<div class="quiz" data-qid="01" data-answer="2" data-group="阶段一 Transformer 基础" data-ref="L01">
+  <div class="qhead"><span class="qno">01</span><span>U1 · 注意力</span></div>
+  <p class="q">缩放点积注意力在 softmax 之前把 QKᵀ 除以 √d<sub>k</sub>。主要原因是？</p>
+  <button class="opt">让每行注意力权重之和严格等于 1</button>
+  <button class="opt">减少矩阵乘法所需的浮点运算次数</button>
+  <button class="opt">防止点积方差过大使 softmax 饱和</button>
+  <button class="opt">让模型能够区分 token 的先后位置</button>
+  <div class="why">
+    <p>设 q、k 的各分量独立、均值 0、方差 1，则 q·k = Σ q<sub>i</sub>k<sub>i</sub> 的方差是 d<sub>k</sub>。d<sub>k</sub> = 128 时点积的标准差约 11，softmax 接近 one-hot，梯度几乎为 0。除以 √d<sub>k</sub> 把方差拉回 1。每行和为 1 是 softmax 本身保证的；位置信息来自位置编码。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a> §3.2.1 脚注 · 精讲：L01</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="02" data-answer="1" data-group="阶段一 Transformer 基础" data-ref="L03">
+  <div class="qhead"><span class="qno">02</span><span>U1 · KV cache</span></div>
+  <p class="q">一个模型有 32 层、32 个 query 头，用 GQA 共享成 8 个 KV 头，head_dim = 128，KV cache 用 BF16 存。每个 token 的 KV cache 有多大？</p>
+  <button class="opt">64 KiB</button>
+  <button class="opt">128 KiB</button>
+  <button class="opt">256 KiB</button>
+  <button class="opt">512 KiB</button>
+  <div class="why">
+    <p>2（K 和 V）× 32 层 × 8 头 × 128 维 × 2 字节 = 131,072 B = 128 KiB。漏掉 K/V 的 2 倍得 64 KiB；按 FP32 算得 256 KiB；32 个头都存 KV（即 MHA）得 512 KiB。</p>
+    <p>对照：M4 的 K 和 V 共用一个 256 维向量，用 8 bit 存，每层每 token 只要 256 B，68 层共约 17 KiB。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/2305.13245">GQA</a>；报告 §2.1、§3.1 · 精讲：L03、L04</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="03" data-answer="0" data-group="阶段一 Transformer 基础" data-ref="L05">
+  <div class="qhead"><span class="qno">03</span><span>U2 · 位置编码</span></div>
+  <p class="q">RoPE 把位置 m 的 query 旋转角度 mθ，把位置 n 的 key 旋转 nθ。除了 q、k 本身的内容，旋转后的内积还依赖于？</p>
+  <button class="opt">二者的相对距离 m − n</button>
+  <button class="opt">query 自身的绝对位置 m</button>
+  <button class="opt">key 自身的绝对位置 n</button>
+  <button class="opt">整个输入序列的长度 L</button>
+  <div class="why">
+    <p>二维时 R(α) 是旋转矩阵，R(mθ)ᵀR(nθ) = R((n−m)θ)，所以 ⟨R(mθ)q, R(nθ)k⟩ = qᵀR((n−m)θ)k：绝对位置被消掉，只剩相对距离。高维时把向量两两分组，每组用不同的频率 θ<sub>i</sub>。M4 只对 256 维中的 64 维做旋转（partial RoPE），原因在 L05 讲。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/2104.09864">RoFormer</a> §3.2 · 精讲：L05</p>
+  </div>
+</div>
+
+<h3>阶段二 · 架构 × 硬件</h3>
+
+<div class="quiz" data-qid="04" data-answer="1" data-group="阶段二 架构 × 硬件" data-ref="L07">
+  <div class="qhead"><span class="qno">04</span><span>U3 · Roofline</span></div>
+  <p class="q">batch = 1 解码时计算 y = Wx，W 是 d×d 的 BF16 矩阵，d 很大。这次矩阵-向量乘的算术强度（FLOPs ÷ 读写字节数）约为？</p>
+  <button class="opt">约 0.5 FLOP/B</button>
+  <button class="opt">约 1.0 FLOP/B</button>
+  <button class="opt">约 2.0 FLOP/B</button>
+  <button class="opt">约 d/2 FLOP/B</button>
+  <div class="why">
+    <p>FLOPs = 2d²（每个权重一次乘加）；字节 ≈ 2d²（读 W；x 和 y 只有 O(d)，可忽略）。比值约 1 FLOP/B。加速器的「机器平衡点」是峰值算力 ÷ 显存带宽，在几百 FLOP/B 的量级。例如报告 Fig.1b 的 950DT：FP8 峰值约 1 PFLOPS、HBM 带宽约 4 TB/s，约 250 FLOP/B。1 远小于 250，所以 decode 受限于显存带宽：要提速，只能少读字节，或者加大 batch。</p>
+    <p class="goto">出处：<a href="https://jax-ml.github.io/scaling-book/">How to Scale Your Model</a> Roofline 一章 · 精讲：L07</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="05" data-answer="3" data-group="阶段二 架构 × 硬件" data-ref="L08">
+  <div class="qhead"><span class="qno">05</span><span>U3 · FlashAttention</span></div>
+  <p class="q">FlashAttention 算的是精确注意力（不是近似），却比标准实现快好几倍。主要原因是？</p>
+  <button class="opt">用低秩近似减少了注意力的计算量</button>
+  <button class="opt">每个 query 只计算 top-k 个 key</button>
+  <button class="opt">用线性核函数替代了 softmax 运算</button>
+  <button class="opt">分块计算，不把 N×N 矩阵写回 HBM</button>
+  <div class="why">
+    <p>标准实现要把 S = QKᵀ 和 P = softmax(S) 两个 N×N 矩阵写进 HBM 再读回来，瓶颈在显存读写。FlashAttention 把 Q、K、V 切块放进片上 SRAM，用 online softmax（维护每行的最大值和归一化分母）逐块累加，N×N 矩阵从不写回 HBM。FLOPs 没有减少，反向时还要重算 S。其余三个选项都是近似注意力的思路。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/2205.14135">FlashAttention</a> §3.1 · 精讲：L08</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="06" data-answer="1" data-group="阶段二 架构 × 硬件" data-ref="L09–L10">
+  <div class="qhead"><span class="qno">06</span><span>U4 · 稀疏注意力</span></div>
+  <p class="q">M4 的稀疏注意力 MSA2 让每个 query 只看 k = 128 个块，每块 16 个 token。上下文长 1M（= 2²⁰）token 时，被看的 token 约占全部上下文的？</p>
+  <button class="opt">约 0.05%</button>
+  <button class="opt">约 0.20%</button>
+  <button class="opt">约 0.78%</button>
+  <button class="opt">约 3.13%</button>
+  <div class="why">
+    <p>128 × 16 = 2,048 个 token；2,048 ÷ 2²⁰ = 1/512 ≈ 0.20%。这只是主分支的读取量。负责挑块的 Index Branch 仍要给全部候选块打分，这部分开销在 L10 计算。</p>
+    <p class="goto">出处：报告 §2.1（p.4–6）与 §4.2 · 精讲：L09、L10</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="07" data-answer="2" data-group="阶段二 架构 × 硬件" data-ref="L12">
+  <div class="qhead"><span class="qno">07</span><span>U5 · MoE</span></div>
+  <p class="q">M4 的每个路由专家是一个 SwiGLU FFN：hidden h = 7168，中间维 f = 5120，不计偏置。一个专家大约有多少参数？</p>
+  <button class="opt">约 37M</button>
+  <button class="opt">约 73M</button>
+  <button class="opt">约 110M</button>
+  <button class="opt">约 147M</button>
+  <div class="why">
+    <p>SwiGLU 有三个矩阵：W<sub>gate</sub> 和 W<sub>up</sub>（h×f），W<sub>down</sub>（f×h），共 3hf = 3 × 7168 × 5120 ≈ 1.10 × 10⁸。普通两层 FFN 只有 2hf ≈ 73M。</p>
+    <p>验算：384 个专家 × 64 个 MoE 层（68 层减去前 4 层 dense）× 110M ≈ 2.71T，几乎就是 2.74T 总参数的全部。而每个 token 只经过 4 个路由专家和 1 个共享专家。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/2002.05202">GLU Variants</a>；报告 §4.2（p.27）· 精讲：L12</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="08" data-answer="0" data-group="阶段二 架构 × 硬件" data-ref="L16">
+  <div class="qhead"><span class="qno">08</span><span>U6 · 投机解码</span></div>
+  <p class="q">投机采样中，小的草稿模型先连续提议几个 token，大的目标模型用一次前向验证它们，再按「接受–拒绝」规则决定保留哪些。这套规则保证了什么？</p>
+  <button class="opt">输出分布与目标模型单独采样完全相同</button>
+  <button class="opt">草稿模型提议的 token 全部会被接受</button>
+  <button class="opt">输出与目标模型的贪心解码结果相同</button>
+  <button class="opt">每步生成的 token 数恒等于草稿长度</button>
+  <div class="why">
+    <p>草稿 token x 以概率 min(1, p(x)/q(x)) 被接受，p 是目标模型、q 是草稿模型；被拒绝时从归一化后的 max(0, p − q) 重新采样。可以证明最终每个 token 的分布恰好是 p。提速来自一次前向确认多个 token，输出分布不变。能接受几个取决于两个模型有多接近，并不固定。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/2211.17192">Leviathan et al.</a>；<a href="https://arxiv.org/abs/2302.01318">Chen et al.</a> · 精讲：L16</p>
+  </div>
+</div>
+
+<h3>阶段三 · 训练</h3>
+
+<div class="quiz" data-qid="09" data-answer="2" data-group="阶段三 训练" data-ref="L17">
+  <div class="qhead"><span class="qno">09</span><span>U7 · 优化器</span></div>
+  <p class="q">AdamW 与「Adam + L2 正则」的关键区别是？</p>
+  <button class="opt">AdamW 不再维护二阶矩估计 v_t</button>
+  <button class="opt">AdamW 的学习率会随步数自动衰减</button>
+  <button class="opt">权重衰减不经过自适应学习率缩放</button>
+  <button class="opt">AdamW 会对梯度做全局范数裁剪</button>
+  <div class="why">
+    <p>Adam + L2 把 λθ 加进梯度，于是衰减项也被 1/(√v̂ + ε) 缩放：历史梯度大的参数反而衰减得少。AdamW 把衰减直接作用在参数上，θ ← θ − ηλθ，与自适应缩放解耦。M4 报告还专门分析了分母里 ε 的作用（Eq.23–24），在 L17 讲。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/1711.05101">Decoupled Weight Decay Regularization</a> · 精讲：L17</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="10" data-answer="1" data-group="阶段三 训练" data-ref="L21">
+  <div class="qhead"><span class="qno">10</span><span>U8 · 分布式</span></div>
+  <p class="q">Megatron 式张量并行（TP）切分的是什么？</p>
+  <button class="opt">模型的不同层，每张卡负责连续几层</button>
+  <button class="opt">单层内的权重矩阵，每张卡算一部分</button>
+  <button class="opt">训练数据的 batch，每张卡存完整模型</button>
+  <button class="opt">优化器的状态，每张卡只存其中一份</button>
+  <div class="why">
+    <p>Megatron-LM 把 MLP 的第一个矩阵按列切、第二个按行切，每张卡算一部分，每个 MLP 块的前向只需一次 all-reduce。按层切是流水线并行（PP），按数据切是数据并行（DP），切优化器状态是 ZeRO。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/1909.08053">Megatron-LM</a> §3；<a href="https://arxiv.org/abs/1910.02054">ZeRO</a> · 精讲：L21</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="11" data-answer="0" data-group="阶段三 训练" data-ref="L25">
+  <div class="qhead"><span class="qno">11</span><span>U10 · 数据</span></div>
+  <p class="q">训练 BPE 分词器时，每一轮迭代做的是什么？</p>
+  <button class="opt">合并语料中出现最频繁的相邻符号对</button>
+  <button class="opt">删去对语料似然贡献最小的候选子词</button>
+  <button class="opt">按空格把句子切分成一个个完整单词</button>
+  <button class="opt">把每个字符映射到固定的字节编码上</button>
+  <div class="why">
+    <p>BPE 从字符（或字节）出发，统计所有相邻符号对的出现次数，把最高频的一对合并成一个新符号，重复到词表达到目标大小为止。「删去似然贡献最小的子词」是 Unigram LM 分词的做法，方向相反：从大词表往下删。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/1508.07909">Sennrich et al.</a> · 精讲：L25</p>
+  </div>
+</div>
+
+<h3>阶段四 · 后训练</h3>
+
+<div class="quiz" data-qid="12" data-answer="3" data-group="阶段四 后训练" data-ref="L28">
+  <div class="qhead"><span class="qno">12</span><span>U11 · PPO</span></div>
+  <p class="q">PPO 的目标是 min(r·A, clip(r, 1−ε, 1+ε)·A)，其中 r = π<sub>θ</sub>(a|s) / π<sub>old</sub>(a|s)。clip 限制的是什么？</p>
+  <button class="opt">优势函数 A 的绝对值不超过 ε</button>
+  <button class="opt">每次更新的梯度范数不超过 ε</button>
+  <button class="opt">策略的熵不低于预设的下限 ε</button>
+  <button class="opt">概率比 r 能偏离 1 的最大幅度</button>
+  <div class="why">
+    <p>当 r 越过 [1−ε, 1+ε]、而且是往有利方向越过时，clip 那一项变成常数，梯度为 0，这一步就不会把策略推得离旧策略太远。M4 用的 CISPO 做法不同：它截断的是重要性权重本身，被截断的 token 仍然贡献梯度（L29）。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/1707.06347">PPO</a> §3 · 精讲：L28、L29</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="13" data-answer="2" data-group="阶段四 后训练" data-ref="L28">
+  <div class="qhead"><span class="qno">13</span><span>U11 · GRPO</span></div>
+  <p class="q">GRPO 相比 PPO，去掉了哪个组件？用什么替代？</p>
+  <button class="opt">重要性比与 clip，改用纯策略梯度</button>
+  <button class="opt">参考模型 KL 项，改用熵正则化项</button>
+  <button class="opt">价值网络 critic，改用组内基线</button>
+  <button class="opt">奖励模型，改由标注员逐条打分</button>
+  <div class="why">
+    <p>对同一个 prompt 采样 G 个回答，用组内归一化的奖励作优势：Â<sub>i</sub> = (r<sub>i</sub> − mean(r)) / std(r)。这样不再需要与策略同规模的价值网络，省下大量显存和计算。GRPO 保留了 PPO 的 clip，也保留了对参考模型的 KL 惩罚。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/2402.03300">DeepSeekMath</a> §4.1 · 精讲：L28</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="14" data-answer="0" data-group="阶段四 后训练" data-ref="L32">
+  <div class="qhead"><span class="qno">14</span><span>U12 · 蒸馏</span></div>
+  <p class="q">on-policy 蒸馏让学生 π<sub>s</sub> 在自己采样的序列上最小化反向 KL：KL(π<sub>s</sub>‖π<sub>t</sub>) = E<sub>x∼π<sub>s</sub></sub>[log π<sub>s</sub>(x) − log π<sub>t</sub>(x)]。与前向 KL(π<sub>t</sub>‖π<sub>s</sub>) 相比，学生会怎样？</p>
+  <button class="opt">收缩到教师分布的某个高概率模式</button>
+  <button class="opt">铺开覆盖教师分布的全部概率模式</button>
+  <button class="opt">与前向 KL 等价，两者行为没有差别</button>
+  <button class="opt">使学生分布的熵变得比教师分布大</button>
+  <div class="why">
+    <p>期望在学生分布下取。学生把概率放在教师认为不可能的地方，log π<sub>t</sub> 很负，代价很大；漏掉教师的某个模式却不受罚。所以学生收缩到教师的一个高概率模式上（mode-seeking）。前向 KL 正好相反：漏掉教师的任何模式都会被重罚，学生会把概率铺开（mass-covering）。M4 的 MOPD 用采样 token 上的对数概率差作优势，本质就是反向 KL（L32–L33）。</p>
+    <p class="goto">出处：<a href="https://thinkingmachines.ai/blog/on-policy-distillation/">On-Policy Distillation（Thinking Machines）</a>；<a href="https://arxiv.org/abs/2306.13649">GKD</a> · 精讲：L32</p>
+  </div>
+</div>
+
+<h3>阶段五 · 评测</h3>
+
+<div class="quiz" data-qid="15" data-answer="3" data-group="阶段五 评测" data-ref="L35">
+  <div class="qhead"><span class="qno">15</span><span>U14 · pass@k</span></div>
+  <p class="q">对一道题采样 n = 10 个回答，其中 c = 3 个正确。按 Codex 论文的无偏估计，pass@2 是多少？</p>
+  <button class="opt">约 0.300</button>
+  <button class="opt">约 0.467</button>
+  <button class="opt">约 0.510</button>
+  <button class="opt">约 0.533</button>
+  <div class="why">
+    <p>pass@k = 1 − C(n−c, k) / C(n, k) = 1 − C(7,2) / C(10,2) = 1 − 21/45 ≈ 0.533。含义：从 10 个回答里不放回地抽 2 个，至少一个正确的概率。0.510 = 1 − 0.7² 是有放回的算法；0.467 = 21/45，忘了用 1 去减；0.300 是 pass@1。</p>
+    <p class="goto">出处：<a href="https://arxiv.org/abs/2107.03374">Evaluating LLMs Trained on Code</a> §2.1 · 精讲：L35</p>
+  </div>
+</div>
+
+</section>
+
+<h2>三、提交结果</h2>
+<p>全部答完后，点「复制结果」，把文本粘贴到对话里发给我。我会据此调整进度：有把握且答对的单元压缩成复习，其余照常精讲。</p>
+<div class="quiz-report" data-report="L00" data-title="L00 摸底结果"></div>
+
+<h2>四、报告全景（答完再读）</h2>
+<p>MiniMax-M4 是一个开放权重、原生多模态的 MoE 模型。<a href="../MiniMax_M4_Technical_Report.pdf#page=1">报告摘要</a>给出的四个关键数字：</p>
+<div class="stats">
+  <div class="stat"><div class="v">2.74T</div><div class="k">总参数</div></div>
+  <div class="stat"><div class="v">66B</div><div class="k">每个 token 激活的参数</div></div>
+  <div class="stat"><div class="v">1M</div><div class="k">上下文窗口（token）</div></div>
+  <div class="stat"><div class="v">384 + 1</div><div class="k">每层路由专家 + 共享专家，选 top-4</div></div>
+</div>
+
+<h3>全篇的核心矛盾</h3>
+<p>长程 agent 任务里，每个请求的 KV cache 随轨迹变长而不断增长，HBM 能同时容纳的请求数随之减少；模型越大，权重占的 HBM 越多，留给请求的越少。这既卡住线上服务，也卡住 RL 训练时的 rollout（<a href="../MiniMax_M4_Technical_Report.pdf#page=3">报告 p.3</a>）。M4 的三条应对：</p>
+<ul>
+  <li><strong>省 HBM</strong>：稀疏注意力 MSA2 配合 MFlashKV，把运行时的 KV cache 卸载到 SSD，且不增加延迟。</li>
+  <li><strong>省算力</strong>：高度稀疏的 MoE 架构，并按算子效率设计各模块，让训练和推理尽量跑到硬件功耗上限。</li>
+  <li><strong>放大 RL</strong>：先 scale out（多个集群并行训练领域专家），再 scale in（蒸馏回一个模型）。</li>
+</ul>
+
+<h3>训练流水线</h3>
+<ol class="flow">
+  <li><div><b>预训练</b>：大规模多模态语料，序列长 24K，从第一步起就用稀疏注意力。</div></li>
+  <li><div><b>中训练 ①</b>：上下文扩到 192K，同时大量加入精选的 agent 轨迹，衔接预训练与后训练的数据分布。</div></li>
+  <li><div><b>中训练 ②</b>：上下文继续扩到 1M，轨迹数据同样贯穿其中。</div></li>
+  <li><div><b>中训练 ③ · SFT</b>：在以轨迹为主的数据上做监督微调，给 RL 冷启动。</div></li>
+  <li><div><b>Scale out</b>：在多个集群上并行训练 28 个领域 RL 专家（代码、推理与科学、设计、computer use、agent 等）。</div></li>
+  <li><div><b>Scale in</b>：多教师 on-policy 蒸馏（MOPD）把 28 个专家合并成一个模型。</div></li>
+</ol>
+<p>算力分配：中训练和 RL 分别只占预训练算力的 <strong>20%</strong> 和 <strong>21%</strong>。全程没有 loss spike，RL 阶段的收益还没有饱和（<a href="../MiniMax_M4_Technical_Report.pdf#page=4">Figure 2</a> 右图）。</p>
+
+<h3>一个粗估公式</h3>
+<p>训练一个 token 的计算量约为激活参数量的 6 倍：</p>
+<p class="eq">C<sub>token</sub> ≈ 6 · N<sub>激活</sub></p>
+<p>前向时每个参数做一次乘加，计 2 FLOPs；反向要对激活和权重各求一次梯度，约 4 FLOPs。MoE 只算激活参数，因为每个 token 只经过被选中的专家。M4：6 × 66 × 10⁹ ≈ 4.0 × 10¹¹ FLOPs/token。这个估计忽略了注意力中随上下文长度增长的项，长上下文时要单独加上，L23 会推导。</p>
+
+<h2>五、课堂提问</h2>
+<div class="box ask"><span class="label">课堂提问</span>报告说，长程 agent 场景里 HBM 的瓶颈是 KV cache，而不是权重。为什么？<br>提示：一份权重被多少个请求共用？一份 KV cache 呢？
+<details class="reveal"><summary>先在对话里回答我，再展开参考答案</summary>
+<ul>
+  <li>权重只有一份，被同一个服务副本上的所有并发请求共用；KV cache 每个请求各一份，并且随轨迹长度线性增长。</li>
+  <li>M4 每个 token 约 17 KiB（68 层 × 256 B）。一个 1M token 的请求约 17 GiB，而一块 950DT 只有 144 GB HBM（报告 Fig.1b），还要放权重。</li>
+  <li>所以能同时服务的请求数被 KV cache 卡住，吞吐随之下降。RL 的 rollout 也是同样的推理负载，同样受限。</li>
+  <li>M4 的对策：MSA2 + MFlashKV 把 KV cache 卸载到 SSD，HBM 里只留压缩后的 index（L11 详讲）。</li>
+</ul>
+</details></div>
+
+<h2>六、作业</h2>
+<div class="box hw"><span class="label">作业</span>
+<ol>
+  <li>完成上面的测验和自评，把「复制结果」的文本发给我。</li>
+  <li><strong>回忆练习</strong>：关掉本页，凭记忆写出 M4 训练流水线的 6 个阶段，每个阶段一句话，说清做什么、上下文多长。写完再回来对照。</li>
+  <li><strong>计算</strong>：用 C ≈ 6 · N<sub>激活</sub> · D 估算 M4 每训练 1T token 需要多少 FLOPs。如果全部用 950DT（FP8 峰值按 1 PFLOPS 算），MFU 为 40%，需要多少「卡·天」？写出每一步。</li>
+</ol>
+</div>
+<div class="box iq"><span class="label">面试题（口述 2 分钟）</span>简述一个现代 LLM 从预训练到上线的全流程。用 M4 做例子，说出每个阶段的目的。可以录音后把文字稿发给我批改。</div>
+
+<div class="box src"><span class="label">主读</span>报告 <a href="../MiniMax_M4_Technical_Report.pdf#page=3">§1 Introduction（p.3–4）</a>与 Figure 2。只读这两页，图 1 的基准分数可以跳过。</div>
+
+<div class="box ask"><span class="label">随时提问</span>任何一题的解析没看懂，或者想知道某个选项为什么错，直接在对话里问我。</div>
+
+<p class="foot">下一课：L01 缩放点积注意力与因果掩码（根据测验结果安排）· <a href="../reference/syllabus.html">课程大纲</a> · 作答记录只保存在本机浏览器。</p>
+</main>
+</body>
+</html>
