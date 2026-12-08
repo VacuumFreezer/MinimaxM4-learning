@@ -222,6 +222,26 @@ details.lesson.done > summary .ttl { color: var(--muted); }
 .btn { font: inherit; font-family: var(--sans); font-size: .88rem; padding: .35rem .95rem; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); cursor: pointer; }
 .btn.ghost { background: transparent; color: var(--accent); }
 
+/* softmax 饱和实验（assets/softmax-lab.js） */
+.softmax-lab { border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; margin: 1.25rem 0; font-family: var(--sans); font-size: .9rem; }
+.softmax-lab .lab-row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .45rem; }
+.softmax-lab .lab-label { color: var(--muted); font-size: .82rem; min-width: 3.5rem; }
+.softmax-lab .lab-row button { font: inherit; font-size: .82rem; padding: .1rem .75rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); cursor: pointer; font-variant-numeric: tabular-nums; }
+.softmax-lab .lab-row button:hover { border-color: var(--accent); }
+.softmax-lab .lab-row button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.softmax-lab .lab-row .lab-again { margin-left: auto; color: var(--accent); border-color: var(--accent); }
+.softmax-lab .lab-bars { display: flex; align-items: flex-end; gap: 1px; height: 7rem; margin: .8rem 0 .3rem; border-bottom: 1px solid var(--rule); }
+.softmax-lab .lab-bars span { flex: 1; background: var(--accent); border-radius: 1px 1px 0 0; min-height: 1px; }
+.softmax-lab .lab-caption { color: var(--muted); font-size: .8rem; margin: 0 0 .5rem; }
+.softmax-lab .lab-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.softmax-lab .stat .v { font-size: 1.15rem; }
+
+/* 掩码示意图：<div class="maskgrid" style="--n:6">，首行首列放 .h 标签，保留的格子加 .on */
+.maskgrid { display: inline-grid; grid-template-columns: 2.6rem repeat(var(--n, 6), 2.1rem); gap: 3px; margin: .4rem 0 1.2rem; font-family: var(--mono); font-size: .72rem; }
+.maskgrid span { height: 1.9rem; display: grid; place-items: center; border-radius: 4px; background: var(--surface); color: var(--muted); }
+.maskgrid span.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.maskgrid span.h { background: none; color: var(--muted); }
+
 /* 脚本未运行时的提示（quiz.js 启动后会移除） */
 .js-warning { border-left-color: var(--bad); font-family: var(--sans); font-size: .9rem; }
 .js-warning .label { color: var(--bad); }
@@ -241,7 +261,7 @@ details.reveal[open] > summary { margin-bottom: .4rem; }
   .page { padding-top: 2rem; }
   h1 { font-size: 1.7rem; }
   .phases { grid-template-columns: 1fr; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats, .softmax-lab .lab-stats { grid-template-columns: repeat(2, 1fr); }
   details.lesson > summary { grid-template-columns: 2.6rem 1fr; }
   details.lesson > summary .tags { grid-column: 2; justify-content: flex-start; }
   .lesson-body { padding-left: 0; }
@@ -255,7 +275,7 @@ details.reveal[open] > summary { margin-bottom: .4rem; }
   a { color: inherit; }
   .no-print, .done-toggle { display: none !important; }
   .quiz .why { display: block; }
-  .quiz .conf, .quiz-report .actions, .survey { display: none; }
+  .quiz .conf, .quiz-report .actions, .survey, .softmax-lab .lab-row { display: none; }
   .quiz, .quiz-report { break-inside: avoid; }
   details.lesson, .box, .phase, .stat { break-inside: avoid; }
   h2 { break-after: avoid; }
@@ -272,6 +292,7 @@ details.reveal[open] > summary { margin-bottom: .4rem; }
 //       <div class="why">解析</div>
 //     </div>
 //   </section>
+//   同一个 id 可以出现在多个 section 上（如课前回顾和课堂练习），它们共用记录和汇总面板。
 //   <form class="survey" data-survey="L00">              可选：自评问卷，fieldset[data-key][data-label] 内放 radio
 //   <div class="quiz-report" data-report="L00"></div>    可选：汇总面板，生成可复制的结果文本
 //
@@ -516,19 +537,28 @@ details.reveal[open] > summary { margin-bottom: .4rem; }
   function init() {
     // 脚本能跑到这里，就撤掉「脚本没运行」的提示
     document.querySelectorAll(".js-warning").forEach(function (n) { n.remove(); });
-    document.querySelectorAll("[data-quiz-set]").forEach(function (set) {
-      var setId = set.getAttribute("data-quiz-set");
-      var needConf = set.hasAttribute("data-confidence");
+    // 同一个 data-quiz-set 可以分成几段（如「课前回顾」和「课堂练习」），共用一份记录和一个汇总面板
+    var ids = [];
+    document.querySelectorAll("[data-quiz-set]").forEach(function (s) {
+      var id = s.getAttribute("data-quiz-set");
+      if (ids.indexOf(id) < 0) ids.push(id);
+    });
+    ids.forEach(function (setId) {
+      var sets = Array.prototype.slice.call(document.querySelectorAll('[data-quiz-set="' + setId + '"]'));
       var form = document.querySelector('form.survey[data-survey="' + setId + '"]');
       var report = document.querySelector('.quiz-report[data-report="' + setId + '"]');
       // 记下原始标记。「清空重做」时原地恢复，因为有些查看器里 location.reload() 不生效
-      var blankSet = set.innerHTML;
+      var blanks = sets.map(function (s) { return s.innerHTML; });
       var blankForm = form ? form.innerHTML : "";
 
       function mount() {
         var update = function () {};
-        var cards = Array.prototype.map.call(set.querySelectorAll(".quiz[data-qid]"), function (card) {
-          return setupCard(card, setId, needConf, function () { update(); });
+        var cards = [];
+        sets.forEach(function (set) {
+          var needConf = set.hasAttribute("data-confidence");
+          set.querySelectorAll(".quiz[data-qid]").forEach(function (card) {
+            cards.push(setupCard(card, setId, needConf, function () { update(); }));
+          });
         });
         if (form) setupSurvey(form, setId, function () { update(); });
         if (report) {
@@ -539,11 +569,11 @@ details.reveal[open] > summary { margin-bottom: .4rem; }
       function reset() {
         delete all[setId];
         saveAll(all);
-        set.innerHTML = blankSet;
+        sets.forEach(function (s, i) { s.innerHTML = blanks[i]; });
         if (form) form.innerHTML = blankForm;
         if (report) report.innerHTML = "";
         mount();
-        (form || set).scrollIntoView({ block: "start" });
+        (form || sets[0]).scrollIntoView({ block: "start" });
       }
       mount();
     });

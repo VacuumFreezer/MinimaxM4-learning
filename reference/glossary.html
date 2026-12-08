@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>术语表 · M4 精读</title>
+<style data-asset="course.css">
+/* 课程共享样式：所有 lessons/ 与 reference/ 页面都链接此文件。
+   字体从 Google Fonts 加载，失败时回落到系统中文字体。 */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --bg: #fbfaf6;
+  --surface: #f3f1ea;
+  --fg: #1d1b18;
+  --muted: #6a645b;
+  --rule: #e2ddd2;
+  --accent: #a3361a;
+  --accent-soft: #f6e4dc;
+  --adv: #3f5d7a;
+  --adv-soft: #e3eaf1;
+  --ok: #2f6b3a;
+  --ok-soft: #e2efe3;
+  --bad: #9b2c2c;
+  --bad-soft: #f6e1e1;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --measure: 46rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161513;
+    --surface: #1f1d1a;
+    --fg: #e9e5dc;
+    --muted: #a29b8f;
+    --rule: #33302b;
+    --accent: #ef9a76;
+    --accent-soft: #3a241c;
+    --adv: #9fbbd6;
+    --adv-soft: #1f2a35;
+    --ok: #8fcb98;
+    --ok-soft: #1d2c20;
+    --bad: #f0a0a0;
+    --bad-soft: #351d1d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161513;
+  --surface: #1f1d1a;
+  --fg: #e9e5dc;
+  --muted: #a29b8f;
+  --rule: #33302b;
+  --accent: #ef9a76;
+  --accent-soft: #3a241c;
+  --adv: #9fbbd6;
+  --adv-soft: #1f2a35;
+  --ok: #8fcb98;
+  --ok-soft: #1d2c20;
+  --bad: #f0a0a0;
+  --bad-soft: #351d1d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.8;
+}
+.page { max-width: var(--measure); margin: 0 auto; padding: 3rem 16px 5rem; }
+
+/* 标题 */
+.kicker { font-family: var(--sans); font-size: .8rem; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; margin: 0 0 .5rem; }
+h1, h2, h3, h4 { font-family: var(--sans); line-height: 1.35; font-weight: 700; }
+h1 { font-size: 2.1rem; margin: 0 0 .75rem; letter-spacing: -.01em; }
+h2 { font-size: 1.35rem; margin: 3.25rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.08rem; margin: 2rem 0 .6rem; }
+h4 { font-size: .95rem; margin: 1.2rem 0 .3rem; color: var(--muted); font-weight: 500; }
+.lede { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.5rem; }
+.meta { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+
+p { margin: 0 0 1rem; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+strong { font-weight: 700; }
+ul, ol { padding-left: 1.4rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+
+/* 代码与公式 */
+code, kbd { font-family: var(--mono); font-size: .86em; background: var(--surface); padding: .1em .35em; border-radius: 4px; }
+pre { font-family: var(--mono); font-size: .84rem; line-height: 1.6; background: var(--surface); padding: 1rem 1.1rem; border-radius: 8px; overflow-x: auto; border: 1px solid var(--rule); }
+pre code { background: none; padding: 0; font-size: inherit; }
+.math { font-family: var(--serif); font-style: italic; white-space: nowrap; }
+.eq { text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.15rem; margin: 1.1rem 0; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+
+/* 表格 */
+.table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: .88rem; line-height: 1.55; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 500; color: var(--muted); border-bottom: 1.5px solid var(--fg); white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 标签 */
+.tag { display: inline-block; font-family: var(--sans); font-size: .72rem; font-weight: 500; padding: .05rem .5rem; border-radius: 999px; line-height: 1.6; vertical-align: .12em; white-space: nowrap; }
+.tag.core { background: var(--accent-soft); color: var(--accent); }
+.tag.adv { background: var(--adv-soft); color: var(--adv); }
+.tag.ext { background: var(--surface); color: var(--muted); border: 1px solid var(--rule); }
+.tag.sec { background: transparent; color: var(--muted); border: 1px solid var(--rule); font-family: var(--mono); }
+
+/* 提示框：课堂提问 / 作业 / 面试 / 原始资料 / 提问提醒 */
+.box { border-left: 3px solid var(--rule); padding: .7rem 1rem; margin: 1rem 0; background: var(--surface); border-radius: 0 8px 8px 0; }
+.box > :last-child { margin-bottom: 0; }
+.box .label { font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .06em; display: block; margin-bottom: .25rem; }
+.box.ask { border-color: var(--accent); }
+.box.ask .label { color: var(--accent); }
+.box.hw { border-color: var(--adv); }
+.box.hw .label { color: var(--adv); }
+.box.iq { border-color: var(--fg); }
+.box.src { border-color: var(--ok); }
+.box.src .label { color: var(--ok); }
+.box.teacher { border-color: var(--muted); font-family: var(--sans); font-size: .9rem; }
+
+/* 课程条目（大纲页） */
+.unit { margin: 2.5rem 0 0; }
+.unit-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin-bottom: .4rem; }
+.unit-head h3 { margin: 0; }
+.unit-goal { color: var(--muted); font-size: .95rem; margin: 0 0 .75rem; }
+details.lesson { border-top: 1px solid var(--rule); }
+details.lesson:last-of-type { border-bottom: 1px solid var(--rule); }
+details.lesson > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 3.2rem 1fr auto; gap: .5rem; align-items: baseline; padding: .7rem 0; font-family: var(--sans); }
+details.lesson > summary::-webkit-details-marker { display: none; }
+details.lesson > summary .no { font-family: var(--mono); color: var(--muted); font-size: .85rem; }
+details.lesson > summary .ttl { font-weight: 500; line-height: 1.5; }
+details.lesson > summary .tags { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+details.lesson > summary:hover .ttl { color: var(--accent); }
+details.lesson[open] > summary .ttl { color: var(--accent); }
+details.lesson.done > summary .no::before { content: "✓ "; color: var(--ok); }
+details.lesson.done > summary .ttl { color: var(--muted); }
+.lesson-body { padding: 0 0 1.1rem 3.7rem; font-size: .95rem; }
+.lesson-body dl { margin: 0; display: grid; grid-template-columns: 5.2rem 1fr; gap: .35rem 1rem; }
+.lesson-body dt { font-family: var(--sans); font-size: .8rem; color: var(--muted); padding-top: .2rem; }
+.lesson-body dd { margin: 0; }
+.lesson-body .done-toggle { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-top: .7rem; display: inline-flex; gap: .4rem; align-items: center; cursor: pointer; }
+
+/* 学习路径 */
+.phases { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: 1rem 0 1.5rem; font-family: var(--sans); }
+.phase { background: var(--surface); border-radius: 8px; padding: .75rem .8rem; border-top: 3px solid var(--accent); position: relative; }
+.phase:nth-child(2) { border-top-color: color-mix(in srgb, var(--accent) 80%, var(--adv)); }
+.phase:nth-child(3) { border-top-color: color-mix(in srgb, var(--accent) 55%, var(--adv)); }
+.phase:nth-child(4) { border-top-color: color-mix(in srgb, var(--accent) 30%, var(--adv)); }
+.phase:nth-child(5) { border-top-color: var(--adv); }
+.phase .ph { font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
+.phase .pt { font-weight: 700; font-size: .95rem; margin: .1rem 0 .35rem; line-height: 1.35; }
+.phase ul { list-style: none; padding: 0; margin: 0; font-size: .8rem; line-height: 1.6; color: var(--muted); }
+.phase .wk { font-size: .75rem; margin-top: .4rem; color: var(--fg); }
+
+/* 每课流程 */
+.flow { counter-reset: step; list-style: none; padding: 0; display: grid; gap: .6rem; }
+.flow li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; gap: .5rem; margin: 0; }
+.flow li::before { content: counter(step); font-family: var(--mono); font-size: .85rem; color: var(--bg); background: var(--accent); border-radius: 50%; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; margin-top: .2rem; }
+.flow b { font-family: var(--sans); }
+
+/* 数字卡片 */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0 1.5rem; font-family: var(--sans); }
+.stat { background: var(--surface); border-radius: 8px; padding: .7rem .8rem; }
+.stat .v { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat .k { font-size: .78rem; color: var(--muted); line-height: 1.45; margin-top: .2rem; }
+
+/* 测验组件（lessons 使用） */
+.quiz { margin: 1.25rem 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: 10px; font-family: var(--sans); font-size: .95rem; }
+.quiz .q { font-weight: 500; margin-bottom: .6rem; }
+.quiz button.opt { display: block; width: 100%; text-align: left; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: .55rem .8rem; margin: .35rem 0; cursor: pointer; }
+.quiz button.opt:hover { border-color: var(--accent); }
+.quiz button.opt.right { background: var(--ok-soft); border-color: var(--ok); }
+.quiz button.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.quiz .why { display: none; margin-top: .6rem; color: var(--muted); font-size: .9rem; }
+.quiz.answered .why { display: block; }
+.quiz .qhead { display: flex; gap: .6rem; align-items: baseline; font-size: .78rem; color: var(--muted); margin-bottom: .2rem; }
+.quiz .qhead .qno { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+.quiz button.opt .key { font-family: var(--mono); font-weight: 600; color: var(--muted); margin-right: .65rem; }
+.quiz:not(.answered) button.opt:disabled { opacity: .5; cursor: not-allowed; }
+.quiz:not(.answered) button.opt:disabled:hover { border-color: var(--rule); }
+.quiz.answered button.opt { cursor: default; }
+.quiz.answered button.opt:not(.right):not(.wrong):hover { border-color: var(--rule); }
+.quiz .conf { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .1rem 0 .45rem; font-size: .82rem; color: var(--muted); }
+.quiz .conf button { font: inherit; padding: .1rem .75rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); cursor: pointer; }
+.quiz .conf button:hover:not(:disabled) { border-color: var(--accent); }
+.quiz .conf button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.quiz .conf button:disabled { cursor: default; }
+.quiz .conf button:disabled[aria-pressed="false"] { opacity: .45; }
+.quiz .verdict { font-weight: 700; margin: 0 0 .3rem; }
+.quiz .verdict.ok { color: var(--ok); }
+.quiz .verdict.no { color: var(--bad); }
+.quiz .why p { margin: 0 0 .45rem; }
+.quiz .why .goto { font-size: .82rem; }
+
+/* 自评问卷 */
+.survey { font-family: var(--sans); font-size: .92rem; margin: 1rem 0 1.5rem; }
+.survey fieldset { border: 0; padding: .55rem 0; margin: 0; border-bottom: 1px dashed var(--rule); }
+.survey legend { float: left; width: 100%; font-weight: 500; padding: 0; margin-bottom: .25rem; }
+.survey label { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem 1rem .15rem 0; cursor: pointer; }
+.survey input { accent-color: var(--accent); }
+
+/* 测验汇总面板 */
+.quiz-report { border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; background: var(--surface); font-family: var(--sans); font-size: .92rem; margin: 1.25rem 0; }
+.quiz-report .progress { margin: 0 0 .25rem; color: var(--muted); font-size: .82rem; }
+.quiz-report .score-line { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; margin-bottom: .6rem; }
+.quiz-report .score { font-family: var(--serif); font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.quiz-report .score-note { color: var(--muted); font-size: .85rem; }
+.quiz-report pre.result { white-space: pre-wrap; word-break: break-all; font-size: .78rem; background: var(--bg); max-height: 18rem; margin: .6rem 0; }
+.quiz-report .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.quiz-report .copy-status { color: var(--ok); font-size: .82rem; }
+.btn { font: inherit; font-family: var(--sans); font-size: .88rem; padding: .35rem .95rem; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+
+/* softmax 饱和实验（assets/softmax-lab.js） */
+.softmax-lab { border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; margin: 1.25rem 0; font-family: var(--sans); font-size: .9rem; }
+.softmax-lab .lab-row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .45rem; }
+.softmax-lab .lab-label { color: var(--muted); font-size: .82rem; min-width: 3.5rem; }
+.softmax-lab .lab-row button { font: inherit; font-size: .82rem; padding: .1rem .75rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); cursor: pointer; font-variant-numeric: tabular-nums; }
+.softmax-lab .lab-row button:hover { border-color: var(--accent); }
+.softmax-lab .lab-row button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.softmax-lab .lab-row .lab-again { margin-left: auto; color: var(--accent); border-color: var(--accent); }
+.softmax-lab .lab-bars { display: flex; align-items: flex-end; gap: 1px; height: 7rem; margin: .8rem 0 .3rem; border-bottom: 1px solid var(--rule); }
+.softmax-lab .lab-bars span { flex: 1; background: var(--accent); border-radius: 1px 1px 0 0; min-height: 1px; }
+.softmax-lab .lab-caption { color: var(--muted); font-size: .8rem; margin: 0 0 .5rem; }
+.softmax-lab .lab-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.softmax-lab .stat .v { font-size: 1.15rem; }
+
+/* 掩码示意图：<div class="maskgrid" style="--n:6">，首行首列放 .h 标签，保留的格子加 .on */
+.maskgrid { display: inline-grid; grid-template-columns: 2.6rem repeat(var(--n, 6), 2.1rem); gap: 3px; margin: .4rem 0 1.2rem; font-family: var(--mono); font-size: .72rem; }
+.maskgrid span { height: 1.9rem; display: grid; place-items: center; border-radius: 4px; background: var(--surface); color: var(--muted); }
+.maskgrid span.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.maskgrid span.h { background: none; color: var(--muted); }
+
+/* 脚本未运行时的提示（quiz.js 启动后会移除） */
+.js-warning { border-left-color: var(--bad); font-family: var(--sans); font-size: .9rem; }
+.js-warning .label { color: var(--bad); }
+
+/* 课内导航 */
+.crumbs { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-bottom: 2rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.crumbs a { text-decoration: none; }
+details.reveal { font-family: var(--sans); font-size: .92rem; margin: .6rem 0 0; }
+details.reveal > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+details.reveal[open] > summary { margin-bottom: .4rem; }
+
+/* 页脚 */
+.foot { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: .82rem; color: var(--muted); }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .page { padding-top: 2rem; }
+  h1 { font-size: 1.7rem; }
+  .phases { grid-template-columns: 1fr; }
+  .stats, .softmax-lab .lab-stats { grid-template-columns: repeat(2, 1fr); }
+  details.lesson > summary { grid-template-columns: 2.6rem 1fr; }
+  details.lesson > summary .tags { grid-column: 2; justify-content: flex-start; }
+  .lesson-body { padding-left: 0; }
+  .lesson-body dl { grid-template-columns: 1fr; gap: 0; }
+  .lesson-body dt { padding-top: .6rem; }
+}
+
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .page { max-width: none; padding: 0; }
+  a { color: inherit; }
+  .no-print, .done-toggle { display: none !important; }
+  .quiz .why { display: block; }
+  .quiz .conf, .quiz-report .actions, .survey, .softmax-lab .lab-row { display: none; }
+  .quiz, .quiz-report { break-inside: avoid; }
+  details.lesson, .box, .phase, .stat { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+<nav class="crumbs no-print"><a href="syllabus.html">← 课程大纲</a><span>速查</span></nav>
+
+<p class="kicker">速查 · Reference</p>
+<h1>术语表</h1>
+<p class="lede">课程里统一使用的符号和术语。每上完一课，新出现的词会补进来。课件和作业都按这里的写法。</p>
+<p class="meta">已收录到 L01 · 最后更新 2026-12-08</p>
+
+<h2>一、符号</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>符号</th><th>含义</th><th>M4 的取值</th><th>首次出现</th></tr></thead>
+  <tbody>
+    <tr><td>N</td><td>序列长度（token 数）</td><td>预训练 24K，最终 1M</td><td>L01</td></tr>
+    <tr><td>B</td><td>batch 大小</td><td>—</td><td>L01</td></tr>
+    <tr><td>h</td><td>hidden size，残差流宽度（论文中也写作 d<sub>model</sub>）</td><td>7168</td><td>L01</td></tr>
+    <tr><td>H</td><td>注意力头数；区分时写 H<sub>q</sub>（query 头）、H<sub>kv</sub>（KV 头）</td><td>H<sub>q</sub> = 128，H<sub>kv</sub> = 1</td><td>L01</td></tr>
+    <tr><td>d<sub>k</sub></td><td>每个头的 query/key 维度；报告记作 d<sub>h</sub></td><td>256</td><td>L01</td></tr>
+    <tr><td>d<sub>v</sub></td><td>每个头的 value 维度，可以不等于 d<sub>k</sub></td><td>192</td><td>L01</td></tr>
+    <tr><td>Q、K、V</td><td>X 经 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub> 投影得到的矩阵；小写 q<sub>i</sub>、k<sub>j</sub>、v<sub>j</sub> 是其中一行</td><td>—</td><td>L01</td></tr>
+    <tr><td>s<sub>ij</sub>、α<sub>ij</sub></td><td>位置 i 对位置 j 的注意力分数、注意力权重</td><td>—</td><td>L01</td></tr>
+    <tr><td>W<sub>O</sub></td><td>输出投影，形状 Hd<sub>v</sub> × h</td><td>24,576 × 7168</td><td>L01</td></tr>
+  </tbody>
+</table></div>
+
+<h2>二、术语</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>术语</th><th>英文</th><th>定义</th><th>首次出现</th></tr></thead>
+  <tbody>
+    <tr><td>混合专家</td><td>Mixture of Experts, MoE</td><td>每层有很多个 FFN「专家」，每个 token 只路由到其中几个。总参数大，每个 token 的计算量小。M4：384 个路由专家选 4 个，外加 1 个共享专家。</td><td>L00</td></tr>
+    <tr><td>总参数 / 激活参数</td><td>total / activated parameters</td><td>模型全部权重 / 处理一个 token 时实际参与计算的权重。M4：2.74T / 66B。</td><td>L00</td></tr>
+    <tr><td>HBM</td><td>High Bandwidth Memory</td><td>加速卡上的显存。推理时它的容量和带宽是两个主要瓶颈。</td><td>L00</td></tr>
+    <tr><td>KV cache</td><td>KV cache</td><td>自回归解码时缓存的历史 token 的 K、V，省去每步重算。每个请求一份，随上下文长度线性增长。</td><td>L00</td></tr>
+    <tr><td>SFT</td><td>Supervised Fine-Tuning</td><td>用示范数据做监督训练。M4 用它给 RL 冷启动。</td><td>L00</td></tr>
+    <tr><td>MOPD</td><td>Multi-teacher On-Policy Distillation</td><td>多教师在线蒸馏。M4 用它把 28 个领域 RL 专家合并成一个模型。</td><td>L00</td></tr>
+    <tr><td>MSA2</td><td>MiniMax Sparse Attention 2</td><td>M4 的稀疏注意力。Index 分支按块打分、选出 k 个块；主分支只对选中的 token 做精确的 softmax 注意力。</td><td>L00</td></tr>
+    <tr><td>查询 / 键 / 值</td><td>query / key / value</td><td>由隐状态线性投影得到。q 与 k 的点积决定权重，v 被加权求和。</td><td>L01</td></tr>
+    <tr><td>注意力分数</td><td>attention score, logit</td><td>s<sub>ij</sub> = q<sub>i</sub>·k<sub>j</sub> / √d<sub>k</sub>，softmax 之前的值。</td><td>L01</td></tr>
+    <tr><td>注意力权重</td><td>attention weight</td><td>α<sub>ij</sub> = softmax<sub>j</sub>(s<sub>ij</sub>)，非负，每行之和为 1。</td><td>L01</td></tr>
+    <tr><td>缩放点积注意力</td><td>scaled dot-product attention</td><td>softmax(QKᵀ / √d<sub>k</sub>) V。除以 √d<sub>k</sub> 使初始化时分数方差为 1，与 d<sub>k</sub> 无关。</td><td>L01</td></tr>
+    <tr><td>softmax 饱和</td><td>softmax saturation</td><td>分数尺度过大时 softmax 接近 one-hot，雅可比趋于 0，分数拿不到梯度。</td><td>L01</td></tr>
+    <tr><td>softmax 雅可比</td><td>softmax Jacobian</td><td>J = ∂p/∂s = diag(p) − ppᵀ。</td><td>L01</td></tr>
+    <tr><td>自回归</td><td>autoregressive</td><td>按 p(x<sub>i</sub> | x<sub>&lt;i</sub>) 逐个预测 token。</td><td>L01</td></tr>
+    <tr><td>teacher forcing</td><td>teacher forcing</td><td>训练时把真实前缀喂给模型，一次前向并行算出所有位置的预测。</td><td>L01</td></tr>
+    <tr><td>因果掩码</td><td>causal mask</td><td>在 softmax 之前把 j &gt; i 的分数设为 −∞，让位置 i 只看见 j ≤ i。</td><td>L01</td></tr>
+    <tr><td>多头注意力</td><td>multi-head attention, MHA</td><td>H 组独立的投影各自做注意力，输出拼接后乘 W<sub>O</sub>。d<sub>k</sub> = d<sub>v</sub> = h/H 时参数量为 4h²，与 H 无关。</td><td>L01</td></tr>
+    <tr><td>输出投影</td><td>output projection</td><td>W<sub>O</sub>，把拼接后的 Hd<sub>v</sub> 维映射回 hidden size。</td><td>L01</td></tr>
+    <tr><td>μP</td><td>Maximal Update Parametrization</td><td>让超参数能从小模型迁移到大模型的参数化方案。其中注意力用 1/d 缩放，理由是训练后 q、k 相关。</td><td>L01（进阶）</td></tr>
+  </tbody>
+</table></div>
+
+<p class="foot"><a href="syllabus.html">课程大纲</a> · 有不清楚的词，直接在对话里问。</p>
+</main>
+</body>
+</html>

@@ -24,3 +24,8 @@
 - 课件文件编号按发布顺序递增，与课程编号无关：lessons/0001-baseline-quiz.html = L00。
 - 测验组件 assets/quiz.js：先选把握程度再作答；作答存在 localStorage（m4course.quiz.v1）；汇总面板生成「复制结果」文本供学习者贴回对话。猜对按未掌握处理。
 - 课件必须自包含：app 的文件预览会把页面转成 data: 快照，../assets/ 无法加载、localStorage 不可用、location.reload() 无效。改完 assets/ 后运行 `python3 tools/inline_assets.py` 把样式和脚本内联进 lessons/ 与 reference/ 的每个页面。
+- 同一课的「课前回顾」和「课堂练习」用同一个 data-quiz-set，分成两个 section，共用一个汇总面板（quiz.js 支持）。
+- softmax 饱和实验组件 assets/softmax-lab.js（`<div class="softmax-lab" data-n data-dims data-default-d>`），L06 温度、L09 indexer 可复用。掩码示意图用 `.maskgrid`（course.css）。
+- 编码作业放在 exercises/lNN_*.py：骨架 + TODO + 自带测试（纯 python 运行，不依赖 pytest），参考答案不进仓库。出题前在 scratchpad 的 venv 里用正确解和常见错误解各跑一遍测试。
+- 术语表 reference/glossary.html：每课新出现的符号和术语都补进去，课件用词与之一致。
+- 学习者的环境：在项目根目录建 .venv（已加入 .gitignore），装 torch + numpy。

@@ -8,6 +8,7 @@
 //       <div class="why">解析</div>
 //     </div>
 //   </section>
+//   同一个 id 可以出现在多个 section 上（如课前回顾和课堂练习），它们共用记录和汇总面板。
 //   <form class="survey" data-survey="L00">              可选：自评问卷，fieldset[data-key][data-label] 内放 radio
 //   <div class="quiz-report" data-report="L00"></div>    可选：汇总面板，生成可复制的结果文本
 //
@@ -252,19 +253,28 @@
   function init() {
     // 脚本能跑到这里，就撤掉「脚本没运行」的提示
     document.querySelectorAll(".js-warning").forEach(function (n) { n.remove(); });
-    document.querySelectorAll("[data-quiz-set]").forEach(function (set) {
-      var setId = set.getAttribute("data-quiz-set");
-      var needConf = set.hasAttribute("data-confidence");
+    // 同一个 data-quiz-set 可以分成几段（如「课前回顾」和「课堂练习」），共用一份记录和一个汇总面板
+    var ids = [];
+    document.querySelectorAll("[data-quiz-set]").forEach(function (s) {
+      var id = s.getAttribute("data-quiz-set");
+      if (ids.indexOf(id) < 0) ids.push(id);
+    });
+    ids.forEach(function (setId) {
+      var sets = Array.prototype.slice.call(document.querySelectorAll('[data-quiz-set="' + setId + '"]'));
       var form = document.querySelector('form.survey[data-survey="' + setId + '"]');
       var report = document.querySelector('.quiz-report[data-report="' + setId + '"]');
       // 记下原始标记。「清空重做」时原地恢复，因为有些查看器里 location.reload() 不生效
-      var blankSet = set.innerHTML;
+      var blanks = sets.map(function (s) { return s.innerHTML; });
       var blankForm = form ? form.innerHTML : "";
 
       function mount() {
         var update = function () {};
-        var cards = Array.prototype.map.call(set.querySelectorAll(".quiz[data-qid]"), function (card) {
-          return setupCard(card, setId, needConf, function () { update(); });
+        var cards = [];
+        sets.forEach(function (set) {
+          var needConf = set.hasAttribute("data-confidence");
+          set.querySelectorAll(".quiz[data-qid]").forEach(function (card) {
+            cards.push(setupCard(card, setId, needConf, function () { update(); }));
+          });
         });
         if (form) setupSurvey(form, setId, function () { update(); });
         if (report) {
@@ -275,11 +285,11 @@
       function reset() {
         delete all[setId];
         saveAll(all);
-        set.innerHTML = blankSet;
+        sets.forEach(function (s, i) { s.innerHTML = blanks[i]; });
         if (form) form.innerHTML = blankForm;
         if (report) report.innerHTML = "";
         mount();
-        (form || set).scrollIntoView({ block: "start" });
+        (form || sets[0]).scrollIntoView({ block: "start" });
       }
       mount();
     });

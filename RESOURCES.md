@@ -21,7 +21,10 @@
   策略梯度入门推导。Use for：L27。
 
 ### U1 Transformer 基础
-- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) ✓ — 注意力原始定义。L01。
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) ✓ — 注意力原始定义。§3.2 在 PDF p.3–5；√d 的方差论证在 §3.2.1 脚注。L01。
+- [Tensor Programs V (μP)](https://arxiv.org/abs/2203.03466) ✓ — Def. 4.1：注意力改用 1/d 缩放（训练后 q、k 相关）。L01 进阶。
+- [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/) ✓已核实 — 逐行代码注释版 Transformer。L01–L02。
+- [PyTorch scaled_dot_product_attention 文档](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html) ✓已核实 — 官方实现与参考代码，L01 作业的对照基准。
 - [RMSNorm](https://arxiv.org/abs/1910.07467) / [GLU Variants (SwiGLU)](https://arxiv.org/abs/2002.05202) ✓ — L02。
 - [MQA: Fast Transformer Decoding](https://arxiv.org/abs/1911.02150) ✓（报告直接引用）/ [GQA](https://arxiv.org/abs/2305.13245) ✓ / [DeepSeek-V2 (MLA)](https://arxiv.org/abs/2405.04434) — L03–L04。
 

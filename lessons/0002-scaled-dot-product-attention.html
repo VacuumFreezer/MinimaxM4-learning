@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L01 缩放点积注意力与因果掩码 · M4 精读</title>
+<style data-asset="course.css">
+/* 课程共享样式：所有 lessons/ 与 reference/ 页面都链接此文件。
+   字体从 Google Fonts 加载，失败时回落到系统中文字体。 */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --bg: #fbfaf6;
+  --surface: #f3f1ea;
+  --fg: #1d1b18;
+  --muted: #6a645b;
+  --rule: #e2ddd2;
+  --accent: #a3361a;
+  --accent-soft: #f6e4dc;
+  --adv: #3f5d7a;
+  --adv-soft: #e3eaf1;
+  --ok: #2f6b3a;
+  --ok-soft: #e2efe3;
+  --bad: #9b2c2c;
+  --bad-soft: #f6e1e1;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --measure: 46rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161513;
+    --surface: #1f1d1a;
+    --fg: #e9e5dc;
+    --muted: #a29b8f;
+    --rule: #33302b;
+    --accent: #ef9a76;
+    --accent-soft: #3a241c;
+    --adv: #9fbbd6;
+    --adv-soft: #1f2a35;
+    --ok: #8fcb98;
+    --ok-soft: #1d2c20;
+    --bad: #f0a0a0;
+    --bad-soft: #351d1d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161513;
+  --surface: #1f1d1a;
+  --fg: #e9e5dc;
+  --muted: #a29b8f;
+  --rule: #33302b;
+  --accent: #ef9a76;
+  --accent-soft: #3a241c;
+  --adv: #9fbbd6;
+  --adv-soft: #1f2a35;
+  --ok: #8fcb98;
+  --ok-soft: #1d2c20;
+  --bad: #f0a0a0;
+  --bad-soft: #351d1d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.8;
+}
+.page { max-width: var(--measure); margin: 0 auto; padding: 3rem 16px 5rem; }
+
+/* 标题 */
+.kicker { font-family: var(--sans); font-size: .8rem; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; margin: 0 0 .5rem; }
+h1, h2, h3, h4 { font-family: var(--sans); line-height: 1.35; font-weight: 700; }
+h1 { font-size: 2.1rem; margin: 0 0 .75rem; letter-spacing: -.01em; }
+h2 { font-size: 1.35rem; margin: 3.25rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.08rem; margin: 2rem 0 .6rem; }
+h4 { font-size: .95rem; margin: 1.2rem 0 .3rem; color: var(--muted); font-weight: 500; }
+.lede { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.5rem; }
+.meta { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+
+p { margin: 0 0 1rem; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+strong { font-weight: 700; }
+ul, ol { padding-left: 1.4rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+
+/* 代码与公式 */
+code, kbd { font-family: var(--mono); font-size: .86em; background: var(--surface); padding: .1em .35em; border-radius: 4px; }
+pre { font-family: var(--mono); font-size: .84rem; line-height: 1.6; background: var(--surface); padding: 1rem 1.1rem; border-radius: 8px; overflow-x: auto; border: 1px solid var(--rule); }
+pre code { background: none; padding: 0; font-size: inherit; }
+.math { font-family: var(--serif); font-style: italic; white-space: nowrap; }
+.eq { text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.15rem; margin: 1.1rem 0; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+
+/* 表格 */
+.table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: .88rem; line-height: 1.55; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 500; color: var(--muted); border-bottom: 1.5px solid var(--fg); white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 标签 */
+.tag { display: inline-block; font-family: var(--sans); font-size: .72rem; font-weight: 500; padding: .05rem .5rem; border-radius: 999px; line-height: 1.6; vertical-align: .12em; white-space: nowrap; }
+.tag.core { background: var(--accent-soft); color: var(--accent); }
+.tag.adv { background: var(--adv-soft); color: var(--adv); }
+.tag.ext { background: var(--surface); color: var(--muted); border: 1px solid var(--rule); }
+.tag.sec { background: transparent; color: var(--muted); border: 1px solid var(--rule); font-family: var(--mono); }
+
+/* 提示框：课堂提问 / 作业 / 面试 / 原始资料 / 提问提醒 */
+.box { border-left: 3px solid var(--rule); padding: .7rem 1rem; margin: 1rem 0; background: var(--surface); border-radius: 0 8px 8px 0; }
+.box > :last-child { margin-bottom: 0; }
+.box .label { font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .06em; display: block; margin-bottom: .25rem; }
+.box.ask { border-color: var(--accent); }
+.box.ask .label { color: var(--accent); }
+.box.hw { border-color: var(--adv); }
+.box.hw .label { color: var(--adv); }
+.box.iq { border-color: var(--fg); }
+.box.src { border-color: var(--ok); }
+.box.src .label { color: var(--ok); }
+.box.teacher { border-color: var(--muted); font-family: var(--sans); font-size: .9rem; }
+
+/* 课程条目（大纲页） */
+.unit { margin: 2.5rem 0 0; }
+.unit-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin-bottom: .4rem; }
+.unit-head h3 { margin: 0; }
+.unit-goal { color: var(--muted); font-size: .95rem; margin: 0 0 .75rem; }
+details.lesson { border-top: 1px solid var(--rule); }
+details.lesson:last-of-type { border-bottom: 1px solid var(--rule); }
+details.lesson > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 3.2rem 1fr auto; gap: .5rem; align-items: baseline; padding: .7rem 0; font-family: var(--sans); }
+details.lesson > summary::-webkit-details-marker { display: none; }
+details.lesson > summary .no { font-family: var(--mono); color: var(--muted); font-size: .85rem; }
+details.lesson > summary .ttl { font-weight: 500; line-height: 1.5; }
+details.lesson > summary .tags { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+details.lesson > summary:hover .ttl { color: var(--accent); }
+details.lesson[open] > summary .ttl { color: var(--accent); }
+details.lesson.done > summary .no::before { content: "✓ "; color: var(--ok); }
+details.lesson.done > summary .ttl { color: var(--muted); }
+.lesson-body { padding: 0 0 1.1rem 3.7rem; font-size: .95rem; }
+.lesson-body dl { margin: 0; display: grid; grid-template-columns: 5.2rem 1fr; gap: .35rem 1rem; }
+.lesson-body dt { font-family: var(--sans); font-size: .8rem; color: var(--muted); padding-top: .2rem; }
+.lesson-body dd { margin: 0; }
+.lesson-body .done-toggle { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-top: .7rem; display: inline-flex; gap: .4rem; align-items: center; cursor: pointer; }
+
+/* 学习路径 */
+.phases { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: 1rem 0 1.5rem; font-family: var(--sans); }
+.phase { background: var(--surface); border-radius: 8px; padding: .75rem .8rem; border-top: 3px solid var(--accent); position: relative; }
+.phase:nth-child(2) { border-top-color: color-mix(in srgb, var(--accent) 80%, var(--adv)); }
+.phase:nth-child(3) { border-top-color: color-mix(in srgb, var(--accent) 55%, var(--adv)); }
+.phase:nth-child(4) { border-top-color: color-mix(in srgb, var(--accent) 30%, var(--adv)); }
+.phase:nth-child(5) { border-top-color: var(--adv); }
+.phase .ph { font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
+.phase .pt { font-weight: 700; font-size: .95rem; margin: .1rem 0 .35rem; line-height: 1.35; }
+.phase ul { list-style: none; padding: 0; margin: 0; font-size: .8rem; line-height: 1.6; color: var(--muted); }
+.phase .wk { font-size: .75rem; margin-top: .4rem; color: var(--fg); }
+
+/* 每课流程 */
+.flow { counter-reset: step; list-style: none; padding: 0; display: grid; gap: .6rem; }
+.flow li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; gap: .5rem; margin: 0; }
+.flow li::before { content: counter(step); font-family: var(--mono); font-size: .85rem; color: var(--bg); background: var(--accent); border-radius: 50%; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; margin-top: .2rem; }
+.flow b { font-family: var(--sans); }
+
+/* 数字卡片 */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0 1.5rem; font-family: var(--sans); }
+.stat { background: var(--surface); border-radius: 8px; padding: .7rem .8rem; }
+.stat .v { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat .k { font-size: .78rem; color: var(--muted); line-height: 1.45; margin-top: .2rem; }
+
+/* 测验组件（lessons 使用） */
+.quiz { margin: 1.25rem 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: 10px; font-family: var(--sans); font-size: .95rem; }
+.quiz .q { font-weight: 500; margin-bottom: .6rem; }
+.quiz button.opt { display: block; width: 100%; text-align: left; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: .55rem .8rem; margin: .35rem 0; cursor: pointer; }
+.quiz button.opt:hover { border-color: var(--accent); }
+.quiz button.opt.right { background: var(--ok-soft); border-color: var(--ok); }
+.quiz button.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.quiz .why { display: none; margin-top: .6rem; color: var(--muted); font-size: .9rem; }
+.quiz.answered .why { display: block; }
+.quiz .qhead { display: flex; gap: .6rem; align-items: baseline; font-size: .78rem; color: var(--muted); margin-bottom: .2rem; }
+.quiz .qhead .qno { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+.quiz button.opt .key { font-family: var(--mono); font-weight: 600; color: var(--muted); margin-right: .65rem; }
+.quiz:not(.answered) button.opt:disabled { opacity: .5; cursor: not-allowed; }
+.quiz:not(.answered) button.opt:disabled:hover { border-color: var(--rule); }
+.quiz.answered button.opt { cursor: default; }
+.quiz.answered button.opt:not(.right):not(.wrong):hover { border-color: var(--rule); }
+.quiz .conf { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .1rem 0 .45rem; font-size: .82rem; color: var(--muted); }
+.quiz .conf button { font: inherit; padding: .1rem .75rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); cursor: pointer; }
+.quiz .conf button:hover:not(:disabled) { border-color: var(--accent); }
+.quiz .conf button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.quiz .conf button:disabled { cursor: default; }
+.quiz .conf button:disabled[aria-pressed="false"] { opacity: .45; }
+.quiz .verdict { font-weight: 700; margin: 0 0 .3rem; }
+.quiz .verdict.ok { color: var(--ok); }
+.quiz .verdict.no { color: var(--bad); }
+.quiz .why p { margin: 0 0 .45rem; }
+.quiz .why .goto { font-size: .82rem; }
+
+/* 自评问卷 */
+.survey { font-family: var(--sans); font-size: .92rem; margin: 1rem 0 1.5rem; }
+.survey fieldset { border: 0; padding: .55rem 0; margin: 0; border-bottom: 1px dashed var(--rule); }
+.survey legend { float: left; width: 100%; font-weight: 500; padding: 0; margin-bottom: .25rem; }
+.survey label { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem 1rem .15rem 0; cursor: pointer; }
+.survey input { accent-color: var(--accent); }
+
+/* 测验汇总面板 */
+.quiz-report { border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; background: var(--surface); font-family: var(--sans); font-size: .92rem; margin: 1.25rem 0; }
+.quiz-report .progress { margin: 0 0 .25rem; color: var(--muted); font-size: .82rem; }
+.quiz-report .score-line { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; margin-bottom: .6rem; }
+.quiz-report .score { font-family: var(--serif); font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.quiz-report .score-note { color: var(--muted); font-size: .85rem; }
+.quiz-report pre.result { white-space: pre-wrap; word-break: break-all; font-size: .78rem; background: var(--bg); max-height: 18rem; margin: .6rem 0; }
+.quiz-report .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.quiz-report .copy-status { color: var(--ok); font-size: .82rem; }
+.btn { font: inherit; font-family: var(--sans); font-size: .88rem; padding: .35rem .95rem; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+
+/* softmax 饱和实验（assets/softmax-lab.js） */
+.softmax-lab { border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; margin: 1.25rem 0; font-family: var(--sans); font-size: .9rem; }
+.softmax-lab .lab-row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .45rem; }
+.softmax-lab .lab-label { color: var(--muted); font-size: .82rem; min-width: 3.5rem; }
+.softmax-lab .lab-row button { font: inherit; font-size: .82rem; padding: .1rem .75rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); cursor: pointer; font-variant-numeric: tabular-nums; }
+.softmax-lab .lab-row button:hover { border-color: var(--accent); }
+.softmax-lab .lab-row button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.softmax-lab .lab-row .lab-again { margin-left: auto; color: var(--accent); border-color: var(--accent); }
+.softmax-lab .lab-bars { display: flex; align-items: flex-end; gap: 1px; height: 7rem; margin: .8rem 0 .3rem; border-bottom: 1px solid var(--rule); }
+.softmax-lab .lab-bars span { flex: 1; background: var(--accent); border-radius: 1px 1px 0 0; min-height: 1px; }
+.softmax-lab .lab-caption { color: var(--muted); font-size: .8rem; margin: 0 0 .5rem; }
+.softmax-lab .lab-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.softmax-lab .stat .v { font-size: 1.15rem; }
+
+/* 掩码示意图：<div class="maskgrid" style="--n:6">，首行首列放 .h 标签，保留的格子加 .on */
+.maskgrid { display: inline-grid; grid-template-columns: 2.6rem repeat(var(--n, 6), 2.1rem); gap: 3px; margin: .4rem 0 1.2rem; font-family: var(--mono); font-size: .72rem; }
+.maskgrid span { height: 1.9rem; display: grid; place-items: center; border-radius: 4px; background: var(--surface); color: var(--muted); }
+.maskgrid span.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.maskgrid span.h { background: none; color: var(--muted); }
+
+/* 脚本未运行时的提示（quiz.js 启动后会移除） */
+.js-warning { border-left-color: var(--bad); font-family: var(--sans); font-size: .9rem; }
+.js-warning .label { color: var(--bad); }
+
+/* 课内导航 */
+.crumbs { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-bottom: 2rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.crumbs a { text-decoration: none; }
+details.reveal { font-family: var(--sans); font-size: .92rem; margin: .6rem 0 0; }
+details.reveal > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+details.reveal[open] > summary { margin-bottom: .4rem; }
+
+/* 页脚 */
+.foot { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: .82rem; color: var(--muted); }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .page { padding-top: 2rem; }
+  h1 { font-size: 1.7rem; }
+  .phases { grid-template-columns: 1fr; }
+  .stats, .softmax-lab .lab-stats { grid-template-columns: repeat(2, 1fr); }
+  details.lesson > summary { grid-template-columns: 2.6rem 1fr; }
+  details.lesson > summary .tags { grid-column: 2; justify-content: flex-start; }
+  .lesson-body { padding-left: 0; }
+  .lesson-body dl { grid-template-columns: 1fr; gap: 0; }
+  .lesson-body dt { padding-top: .6rem; }
+}
+
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .page { max-width: none; padding: 0; }
+  a { color: inherit; }
+  .no-print, .done-toggle { display: none !important; }
+  .quiz .why { display: block; }
+  .quiz .conf, .quiz-report .actions, .survey, .softmax-lab .lab-row { display: none; }
+  .quiz, .quiz-report { break-inside: avoid; }
+  details.lesson, .box, .phase, .stat { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+</style>
+<script data-asset="quiz.js">
+// 测验组件：单选题 + 把握程度 + 即时反馈 + 成绩汇总。所有 lesson 共用。
+//
+// 标记约定：
+//   <section data-quiz-set="L00" data-confidence>      一组题；有 data-confidence 时须先选把握程度再作答
+//     <div class="quiz" data-qid="01" data-answer="2" data-group="阶段一" data-ref="L01">
+//       <p class="q">题干</p>
+//       <button class="opt">选项</button> …            选项顺序即 A/B/C/D，data-answer 从 0 开始
+//       <div class="why">解析</div>
+//     </div>
+//   </section>
+//   同一个 id 可以出现在多个 section 上（如课前回顾和课堂练习），它们共用记录和汇总面板。
+//   <form class="survey" data-survey="L00">              可选：自评问卷，fieldset[data-key][data-label] 内放 radio
+//   <div class="quiz-report" data-report="L00"></div>    可选：汇总面板，生成可复制的结果文本
+//
+// 作答记录保存在本机 localStorage，刷新页面后保留；汇总面板里的「重做」会清空该组记录。
+(function () {
+  var KEY = "m4course.quiz.v1";
+  var LETTERS = "ABCDEFGH";
+  var LEVELS = ["有把握", "不太确定", "纯猜"];
+
+  function loadAll() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveAll(all) {
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* 隐私模式等情况下只在本页内生效 */ }
+  }
+  var all = loadAll();
+  function stateOf(setId) {
+    all[setId] = all[setId] || { ans: {}, survey: {} };
+    return all[setId];
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  // ---------- 单题 ----------
+  function setupCard(card, setId, needConf, onChange) {
+    var qid = card.getAttribute("data-qid");
+    var answer = parseInt(card.getAttribute("data-answer"), 10);
+    var opts = Array.prototype.slice.call(card.querySelectorAll("button.opt"));
+    var why = card.querySelector(".why");
+    var verdict = el("p", "verdict");
+    verdict.setAttribute("aria-live", "polite");
+    if (why) why.insertBefore(verdict, why.firstChild);
+
+    opts.forEach(function (b, i) {
+      b.type = "button";
+      b.insertBefore(el("span", "key", LETTERS[i]), b.firstChild);
+    });
+
+    var conf = null, confBtns = [];
+    if (needConf) {
+      conf = el("div", "conf");
+      conf.appendChild(el("span", "conf-label", "先选把握程度："));
+      LEVELS.forEach(function (lv) {
+        var b = el("button", null, lv);
+        b.type = "button";
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", function () {
+          if (card.classList.contains("answered")) return;
+          confBtns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          card.setAttribute("data-conf", lv);
+          opts.forEach(function (o) { o.disabled = false; });
+        });
+        confBtns.push(b);
+        conf.appendChild(b);
+      });
+      opts[0].parentNode.insertBefore(conf, opts[0]);
+      opts.forEach(function (o) { o.disabled = true; });
+    }
+
+    function render(pick, lv) {
+      card.classList.add("answered");
+      card.setAttribute("data-conf", lv || "");
+      opts.forEach(function (o, i) {
+        o.disabled = true;
+        if (i === answer) o.classList.add("right");
+        if (i === pick && pick !== answer) o.classList.add("wrong");
+      });
+      confBtns.forEach(function (x) { x.disabled = true; x.setAttribute("aria-pressed", String(x.textContent === lv)); });
+      var ok = pick === answer;
+      verdict.className = "verdict " + (ok ? "ok" : "no");
+      verdict.textContent = ok ? "✓ 答对了" : "✗ 正确答案是 " + LETTERS[answer];
+    }
+
+    opts.forEach(function (o, i) {
+      o.addEventListener("click", function () {
+        if (card.classList.contains("answered")) return;
+        var lv = card.getAttribute("data-conf") || "";
+        if (needConf && !lv) return;
+        stateOf(setId).ans[qid] = { pick: i, conf: lv };
+        saveAll(all);
+        render(i, lv);
+        onChange();
+      });
+    });
+
+    var saved = stateOf(setId).ans[qid];
+    if (saved) render(saved.pick, saved.conf);
+
+    return {
+      qid: qid, answer: answer,
+      group: card.getAttribute("data-group") || "",
+      ref: card.getAttribute("data-ref") || ""
+    };
+  }
+
+  // ---------- 自评问卷 ----------
+  function setupSurvey(form, setId, onChange) {
+    var st = stateOf(setId).survey;
+    form.querySelectorAll("input[type=radio]").forEach(function (r) {
+      var key = r.closest("fieldset").getAttribute("data-key");
+      if (st[key] === r.value) r.checked = true;
+      r.addEventListener("change", function () {
+        if (!r.checked) return;
+        stateOf(setId).survey[key] = r.value;
+        saveAll(all);
+        onChange();
+      });
+    });
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+  }
+
+  function surveyLines(setId) {
+    var form = document.querySelector('form.survey[data-survey="' + setId + '"]');
+    if (!form) return [];
+    var st = stateOf(setId).survey;
+    var parts = [];
+    form.querySelectorAll("fieldset[data-key]").forEach(function (fs) {
+      var k = fs.getAttribute("data-key");
+      parts.push((fs.getAttribute("data-label") || k) + "：" + (st[k] || "未填"));
+    });
+    return parts.length ? ["自评｜" + parts.join("；")] : [];
+  }
+
+  // ---------- 汇总面板 ----------
+  function setupReport(box, setId, cards, title, onReset) {
+    var head = el("p", "progress");
+    var score = el("div", "score-line");
+    var tableWrap = el("div", "table-wrap");
+    var pre = el("pre", "result");
+    var actions = el("div", "actions");
+    var copyBtn = el("button", "btn", "复制结果");
+    var resetBtn = el("button", "btn ghost", "清空重做");
+    var status = el("span", "copy-status");
+    status.setAttribute("aria-live", "polite");
+    copyBtn.type = resetBtn.type = "button";
+    actions.appendChild(copyBtn);
+    actions.appendChild(resetBtn);
+    actions.appendChild(status);
+    [head, score, tableWrap, pre, actions].forEach(function (n) { box.appendChild(n); });
+
+    copyBtn.addEventListener("click", function () {
+      var text = pre.textContent;
+      function fallback() {
+        var r = document.createRange();
+        r.selectNodeContents(pre);
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        status.textContent = ok ? "已复制，粘贴到对话里发给老师" : "已选中文本，请按 ⌘C / Ctrl+C 复制";
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () {
+          status.textContent = "已复制，粘贴到对话里发给老师";
+        }, fallback);
+      } else fallback();
+    });
+
+    // 点两次才清空。不用 confirm()，有些查看器会直接屏蔽弹窗
+    var armed = null;
+    resetBtn.addEventListener("click", function () {
+      if (!armed) {
+        resetBtn.textContent = "再点一次确认清空";
+        armed = setTimeout(function () { armed = null; resetBtn.textContent = "清空重做"; }, 4000);
+        return;
+      }
+      clearTimeout(armed);
+      onReset();
+    });
+
+    function update() {
+      var ans = stateOf(setId).ans;
+      var done = 0, right = 0, sure = 0, lucky = 0, groups = [], byGroup = {};
+      var perQ = [];
+      cards.forEach(function (c) {
+        var a = ans[c.qid];
+        if (!byGroup[c.group]) { byGroup[c.group] = { n: 0, ok: 0, refs: [] }; groups.push(c.group); }
+        var g = byGroup[c.group];
+        g.n++;
+        if (!a) { perQ.push(c.qid + "—"); return; }
+        done++;
+        var ok = a.pick === c.answer;
+        if (ok) { right++; g.ok++; }
+        if (ok && a.conf === "有把握") sure++;
+        else {
+          // 答错或没把握答对，都算作需要精讲
+          if (ok) lucky++;
+          if (g.refs.indexOf(c.ref) < 0) g.refs.push(c.ref);
+        }
+        perQ.push(c.qid + LETTERS[a.pick] + (ok ? "✓" : "✗") + (a.conf || ""));
+      });
+
+      head.textContent = "已答 " + done + " / " + cards.length;
+      score.innerHTML = "";
+      if (done === cards.length) {
+        score.appendChild(el("span", "score", right + " / " + cards.length));
+        score.appendChild(el("span", "score-note", "有把握且答对 " + sure + " 题 · 不确定但答对 " + lucky + " 题"));
+      } else {
+        score.appendChild(el("span", "score-note", "全部答完后显示总分和各阶段得分。"));
+      }
+
+      tableWrap.innerHTML = "";
+      if (done === cards.length) {
+        var t = el("table");
+        var tr = el("tr");
+        ["范围", "得分", "要精讲的课（答错或没把握）"].forEach(function (h, i) {
+          var th = el("th", i === 1 ? "num" : null, h);
+          tr.appendChild(th);
+        });
+        var thead = el("thead"); thead.appendChild(tr); t.appendChild(thead);
+        var tb = el("tbody");
+        groups.forEach(function (gname) {
+          var g = byGroup[gname];
+          var row = el("tr");
+          row.appendChild(el("td", null, gname));
+          row.appendChild(el("td", "num", g.ok + " / " + g.n));
+          row.appendChild(el("td", null, g.refs.length ? g.refs.join("、") : "—"));
+          tb.appendChild(row);
+        });
+        t.appendChild(tb);
+        tableWrap.appendChild(t);
+      }
+
+      var lines = ["【" + title + "】"].concat(surveyLines(setId));
+      lines.push("得分 " + right + "/" + cards.length + "（已答 " + done + "）｜有把握且答对 " + sure + "｜不确定但答对 " + lucky);
+      groups.forEach(function (gname) {
+        lines.push(gname + " " + byGroup[gname].ok + "/" + byGroup[gname].n);
+      });
+      lines.push("逐题 " + perQ.join(" "));
+      pre.textContent = lines.join("\n");
+    }
+    update();
+    return update;
+  }
+
+  function init() {
+    // 脚本能跑到这里，就撤掉「脚本没运行」的提示
+    document.querySelectorAll(".js-warning").forEach(function (n) { n.remove(); });
+    // 同一个 data-quiz-set 可以分成几段（如「课前回顾」和「课堂练习」），共用一份记录和一个汇总面板
+    var ids = [];
+    document.querySelectorAll("[data-quiz-set]").forEach(function (s) {
+      var id = s.getAttribute("data-quiz-set");
+      if (ids.indexOf(id) < 0) ids.push(id);
+    });
+    ids.forEach(function (setId) {
+      var sets = Array.prototype.slice.call(document.querySelectorAll('[data-quiz-set="' + setId + '"]'));
+      var form = document.querySelector('form.survey[data-survey="' + setId + '"]');
+      var report = document.querySelector('.quiz-report[data-report="' + setId + '"]');
+      // 记下原始标记。「清空重做」时原地恢复，因为有些查看器里 location.reload() 不生效
+      var blanks = sets.map(function (s) { return s.innerHTML; });
+      var blankForm = form ? form.innerHTML : "";
+
+      function mount() {
+        var update = function () {};
+        var cards = [];
+        sets.forEach(function (set) {
+          var needConf = set.hasAttribute("data-confidence");
+          set.querySelectorAll(".quiz[data-qid]").forEach(function (card) {
+            cards.push(setupCard(card, setId, needConf, function () { update(); }));
+          });
+        });
+        if (form) setupSurvey(form, setId, function () { update(); });
+        if (report) {
+          update = setupReport(report, setId, cards,
+            report.getAttribute("data-title") || setId + " 测验结果", reset);
+        }
+      }
+      function reset() {
+        delete all[setId];
+        saveAll(all);
+        sets.forEach(function (s, i) { s.innerHTML = blanks[i]; });
+        if (form) form.innerHTML = blankForm;
+        if (report) report.innerHTML = "";
+        mount();
+        (form || sets[0]).scrollIntoView({ block: "start" });
+      }
+      mount();
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<script data-asset="softmax-lab.js">
+// softmax 饱和实验：随机 q 与 N 个 key 做点积，看缩放方式和维度 d 如何影响注意力权重与 softmax 的梯度。
+//
+// 标记约定：
+//   <div class="softmax-lab" data-n="64" data-dims="16,64,256,1024,4096" data-default-d="256"></div>
+//
+// 采样捷径：给定 q 时，各 q·k_j（k_j ~ N(0, I_d) 独立）独立同分布于 N(0, ‖q‖²)。
+// 所以只需采样 ‖q‖² ~ χ²_d 和 N 个标准正态，不用真的生成 N 个 d 维向量。
+(function () {
+  var MODES = [
+    { id: "sqrt", label: "除以 √d", div: function (d) { return Math.sqrt(d); } },
+    { id: "none", label: "不缩放", div: function () { return 1; } },
+    { id: "d", label: "除以 d", div: function (d) { return d; } }
+  ];
+  var TRIALS = 400;
+
+  function rng(seed) {
+    // mulberry32：可复现的伪随机数
+    return function () {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(rand) {
+    var u = 1 - rand(), v = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  // 一次采样：返回 softmax 前的分数
+  function sampleScores(rand, d, n, div) {
+    var q2 = 0;
+    for (var i = 0; i < d; i++) { var x = gauss(rand); q2 += x * x; }
+    var qn = Math.sqrt(q2), s = new Array(n);
+    for (var j = 0; j < n; j++) s[j] = qn * gauss(rand) / div;
+    return s;
+  }
+
+  function softmax(s) {
+    var m = Math.max.apply(null, s), z = 0, p = s.map(function (x) { var e = Math.exp(x - m); z += e; return e; });
+    return p.map(function (e) { return e / z; });
+  }
+
+  // softmax 雅可比 J = diag(p) − ppᵀ 的 Frobenius 范数：‖J‖² = Σp² − 2Σp³ + (Σp²)²
+  function jacobianNorm(p) {
+    var s2 = 0, s3 = 0;
+    p.forEach(function (x) { s2 += x * x; s3 += x * x * x; });
+    return Math.sqrt(Math.max(0, s2 - 2 * s3 + s2 * s2));
+  }
+  function entropy(p) {
+    var h = 0;
+    p.forEach(function (x) { if (x > 0) h -= x * Math.log(x); });
+    return h;
+  }
+  function std(a) {
+    var m = 0; a.forEach(function (x) { m += x; }); m /= a.length;
+    var v = 0; a.forEach(function (x) { v += (x - m) * (x - m); });
+    return Math.sqrt(v / a.length);
+  }
+  function median(a) {
+    var b = a.slice().sort(function (x, y) { return x - y; }), k = b.length >> 1;
+    return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2;
+  }
+  function fmt(x) {
+    if (x === 0) return "0";
+    if (Math.abs(x) >= 10) return x.toFixed(1);
+    if (Math.abs(x) >= 0.01) return x.toFixed(3);
+    var parts = x.toExponential(1).split("e");
+    var sup = { "-": "⁻", "+": "", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+    return parts[0] + "×10" + parts[1].split("").map(function (c) { return sup[c]; }).join("");
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function setup(box) {
+    var n = parseInt(box.getAttribute("data-n") || "64", 10);
+    var dims = (box.getAttribute("data-dims") || "16,64,256,1024,4096").split(",").map(Number);
+    var d = parseInt(box.getAttribute("data-default-d") || String(dims[0]), 10);
+    var mode = MODES[0], seed = 1;
+
+    box.innerHTML = "";
+    var controls = el("div", "lab-controls");
+    var dRow = el("div", "lab-row"), mRow = el("div", "lab-row");
+    dRow.appendChild(el("span", "lab-label", "维度 d"));
+    mRow.appendChild(el("span", "lab-label", "缩放"));
+    var dBtns = dims.map(function (v) {
+      var b = el("button", null, String(v)); b.type = "button";
+      b.addEventListener("click", function () { d = v; draw(); });
+      dRow.appendChild(b); return b;
+    });
+    var mBtns = MODES.map(function (m) {
+      var b = el("button", null, m.label); b.type = "button";
+      b.addEventListener("click", function () { mode = m; draw(); });
+      mRow.appendChild(b); return b;
+    });
+    var again = el("button", "lab-again", "重新采样"); again.type = "button";
+    again.addEventListener("click", function () { seed++; draw(); });
+    mRow.appendChild(again);
+    controls.appendChild(dRow); controls.appendChild(mRow);
+
+    var bars = el("div", "lab-bars");
+    bars.setAttribute("role", "img");
+    var caption = el("p", "lab-caption");
+    var note = el("p", "lab-caption", "下面四个数取 " + TRIALS + " 次采样的中位数：");
+    var stats = el("div", "lab-stats");
+    [controls, bars, caption, note, stats].forEach(function (x) { box.appendChild(x); });
+
+    function stat(v, k) {
+      var c = el("div", "stat");
+      c.appendChild(el("div", "v", v)); c.appendChild(el("div", "k", k));
+      return c;
+    }
+
+    function draw() {
+      dBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(dims[i] === d)); });
+      mBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(MODES[i] === mode)); });
+      var div = mode.div(d);
+
+      // 单次采样：画出排序后的权重
+      var s = sampleScores(rng(seed * 7919 + d), d, n, div);
+      var p = softmax(s).sort(function (a, b) { return b - a; });
+      bars.innerHTML = "";
+      p.forEach(function (x) {
+        var bar = el("span");
+        bar.style.height = Math.max(0.5, x * 100) + "%";
+        bars.appendChild(bar);
+      });
+      bars.setAttribute("aria-label", n + " 个 key 的注意力权重，从大到小排列；最大 " + fmt(p[0]));
+      caption.textContent = "一次采样：" + n + " 个 key 的注意力权重从大到小排列（纵轴 0–1）。均匀分布时每根约 " + fmt(1 / n) + "。";
+
+      // 多次采样取中位数
+      var rand = rng(seed * 104729 + d), maxW = [], jn = [], ent = [], sd = [];
+      for (var t = 0; t < TRIALS; t++) {
+        var st = sampleScores(rand, d, n, div), pt = softmax(st);
+        sd.push(std(st)); maxW.push(Math.max.apply(null, pt)); jn.push(jacobianNorm(pt)); ent.push(entropy(pt));
+      }
+      stats.innerHTML = "";
+      stats.appendChild(stat(fmt(median(sd)), "分数的标准差"));
+      stats.appendChild(stat(fmt(median(maxW)), "最大权重"));
+      stats.appendChild(stat(fmt(median(ent) / Math.log(n)), "熵 ÷ ln N（1 = 均匀）"));
+      stats.appendChild(stat(fmt(median(jn)), "‖J‖_F，softmax 梯度的大小"));
+    }
+    draw();
+  }
+
+  function init() { document.querySelectorAll(".softmax-lab").forEach(setup); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</head>
+<body>
+<main class="page">
+
+<nav class="crumbs no-print"><a href="../reference/syllabus.html">← 课程大纲</a><span>阶段一 · U1 Transformer 与注意力基础</span></nav>
+
+<p class="kicker">L01 · 核心课</p>
+<h1>缩放点积注意力与因果掩码</h1>
+<p class="lede">报告 Eq.2 是 M4 架构的核心公式。这一课把它拆开：注意力在算什么，为什么除以 √d，因果掩码怎么加，多头怎么拼。课后你会用 PyTorch 写出一个多头因果注意力，并让它与官方实现逐元素一致。</p>
+<p class="meta">课上约 60 分钟，作业约 90 分钟 · 主读：Attention Is All You Need §3.2（p.3–5）；报告 §2.1 Eq.2（p.6）</p>
+
+<div class="box js-warning"><span class="label">页面脚本没有运行</span>测验和实验需要 JavaScript。如果你看到这段提示，请换一个浏览器打开本文件（例如在终端运行 <code>open lessons/0002-scaled-dot-product-attention.html</code>）。</div>
+
+<h2>一、课前回顾（3 题，回顾 L00）</h2>
+<p>不翻 L00，凭记忆作答。先选把握程度，再选答案。</p>
+
+<section data-quiz-set="L01" data-confidence>
+
+<div class="quiz" data-qid="R1" data-answer="1" data-group="课前回顾（L00）" data-ref="L00">
+  <div class="qhead"><span class="qno">R1</span><span>L00 · 报告全景</span></div>
+  <p class="q">M4 的总参数量和每个 token 激活的参数量分别是？</p>
+  <button class="opt">总参数 1.04T，激活 32B</button>
+  <button class="opt">总参数 2.74T，激活 66B</button>
+  <button class="opt">总参数 2.74T，激活 0.2T</button>
+  <button class="opt">总参数 0.67T，激活 37B</button>
+  <div class="why">
+    <p>报告摘要：总参数 2.74T，每个 token 激活 66B，约占 2.4%。激活参数决定每个 token 的计算量（L00 的 6N 估算用的就是它），总参数决定要存多少权重。</p>
+    <p class="goto">出处：<a href="../MiniMax_M4_Technical_Report.pdf#page=1">报告摘要</a> · 复习：L00 §四</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="R2" data-answer="3" data-group="课前回顾（L00）" data-ref="L00">
+  <div class="qhead"><span class="qno">R2</span><span>L00 · 核心矛盾</span></div>
+  <p class="q">长程 agent 场景里，报告认为 HBM 容量首先被什么占满？</p>
+  <button class="opt">FP8 存储的模型权重</button>
+  <button class="opt">Adam 优化器的状态</button>
+  <button class="opt">前向传播的中间激活</button>
+  <button class="opt">每个请求的 KV cache</button>
+  <div class="why">
+    <p>权重只有一份，所有并发请求共用；KV cache 每个请求各一份，随上下文长度线性增长。M4 约 17 KiB/token，1M token 的请求约 17 GiB。推理时没有优化器状态。今天学的注意力，就是 KV cache 存在的原因：每个新 token 都要和前面所有 token 的 K、V 做运算。</p>
+    <p class="goto">复习：L00 §四、§五 · 精讲：L03</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="R3" data-answer="0" data-group="课前回顾（L00）" data-ref="L00">
+  <div class="qhead"><span class="qno">R3</span><span>L00 · 训练流水线</span></div>
+  <p class="q">M4 的训练流水线里，SFT 冷启动之后紧接着是哪一步？</p>
+  <button class="opt">并行训练 28 个领域 RL 专家</button>
+  <button class="opt">把上下文窗口从 192K 扩到 1M</button>
+  <button class="opt">用多教师蒸馏合并 28 个专家</button>
+  <button class="opt">在 24K 长度上做稀疏预训练</button>
+  <div class="why">
+    <p>顺序是：24K 稀疏预训练 → 中训练扩到 192K → 扩到 1M → SFT 冷启动 → 并行训练 28 个领域 RL 专家 → MOPD 合并成一个模型。</p>
+    <p class="goto">出处：<a href="../MiniMax_M4_Technical_Report.pdf#page=3">报告 §1（p.3）</a> · 复习：L00 §四</p>
+  </div>
+</div>
+
+</section>
+
+<h2>二、导读：今天读哪几行</h2>
+<p>打开<a href="../MiniMax_M4_Technical_Report.pdf#page=6">报告第 6 页</a>的 Eq.(2)。这是 M4 主分支对第 h 个 query 头、第 i 个位置的输出：</p>
+<p class="eq">o<sub>h,i</sub> = Σ<sub>j∈S<sub>i</sub></sub> softmax<sub>j∈S<sub>i</sub></sub>( ⟨q<sub>h,i</sub>, k<sub>j</sub>⟩ / √d<sub>h</sub> ) · v<sub>j</sub>，&nbsp; S<sub>i</sub> = { j : j ≤ i, j ∈ ∪<sub>b∈A<sub>i</sub></sub> B<sub>b</sub> }</p>
+<p>今天只看其中三处：</p>
+<ol>
+  <li><strong>⟨q, k⟩ / √d<sub>h</sub></strong>，d<sub>h</sub> = 256：缩放点积（第三、四节）。</li>
+  <li><strong>j ≤ i</strong>：因果掩码（第五节）。后半句「j 属于被选中的块」是稀疏注意力，L09 讲。</li>
+  <li>公式下面那句：各头的输出<em>拼接后投影回 hidden size</em>，也就是多头注意力（第六节）。</li>
+</ol>
+<p>Eq.(1) 里的 RoPE 和 K、V 共用向量先跳过，分别在 L05 和 L04 讲。再读原始论文 <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a> 的 §3.2.1、§3.2.2，以及 §3.2.3 的第三条。</p>
+
+<h2>三、注意力在算什么</h2>
+<p>设序列有 N 个 token，第 i 个 token 的隐状态是行向量 x<sub>i</sub> ∈ ℝ<sup>h</sup>，堆成 X ∈ ℝ<sup>N×h</sup>。用三个矩阵做线性投影：</p>
+<p class="eq">Q = XW<sub>Q</sub>，&nbsp; K = XW<sub>K</sub>，&nbsp; V = XW<sub>V</sub>，&nbsp; W<sub>Q</sub>, W<sub>K</sub> ∈ ℝ<sup>h×d<sub>k</sub></sup>，W<sub>V</sub> ∈ ℝ<sup>h×d<sub>v</sub></sup></p>
+<p>对第 i 个位置，分三步：</p>
+<p class="eq">s<sub>ij</sub> = q<sub>i</sub>·k<sub>j</sub> / √d<sub>k</sub> &nbsp;→&nbsp; α<sub>ij</sub> = exp(s<sub>ij</sub>) / Σ<sub>j′</sub> exp(s<sub>ij′</sub>) &nbsp;→&nbsp; o<sub>i</sub> = Σ<sub>j</sub> α<sub>ij</sub> v<sub>j</sub></p>
+<p>可以把它看成一次软查表：q<sub>i</sub> 是查询，k<sub>j</sub> 是每条记录的索引，v<sub>j</sub> 是记录的内容。α<sub>ij</sub> 非负且和为 1，所以 o<sub>i</sub> 是各个 v<sub>j</sub> 的凸组合。写成矩阵（softmax 按行做）：</p>
+<p class="eq">Attention(Q, K, V) = softmax( QKᵀ / √d<sub>k</sub> ) V</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>量</th><th>形状</th><th>M4 的取值</th></tr></thead>
+  <tbody>
+    <tr><td>X</td><td>N × h</td><td>h = 7168</td></tr>
+    <tr><td>Q、K</td><td>N × d<sub>k</sub></td><td>d<sub>k</sub> = d<sub>h</sub> = 256</td></tr>
+    <tr><td>V</td><td>N × d<sub>v</sub></td><td>d<sub>v</sub> = 192（Eq.1：v<sub>j</sub> 只取未旋转的 192 维）</td></tr>
+    <tr><td>S = QKᵀ/√d<sub>k</sub>，A = softmax(S)</td><td>N × N</td><td>每个 query 实际只算 2,048 个 key（L09）</td></tr>
+    <tr><td>O = AV</td><td>N × d<sub>v</sub></td><td>每头输出 192 维</td></tr>
+  </tbody>
+</table></div>
+<p>注意 d<sub>v</sub> 不必等于 d<sub>k</sub>：点积只发生在 q 和 k 之间，v 只是被加权求和。M4 正是利用这一点，让 v 只用 c<sub>j</sub> 中不带位置旋转的 192 维。</p>
+
+<h2>四、为什么除以 √d<sub>k</sub></h2>
+<p><strong>命题</strong>：设 q、k ∈ ℝ<sup>d</sup> 的 2d 个分量相互独立，均值为 0、方差为 1。则 E[q·k] = 0，Var(q·k) = d。</p>
+<p><strong>证明</strong>：q·k = Σ<sub>m=1</sub><sup>d</sup> q<sub>m</sub>k<sub>m</sub>。由独立性，E[q<sub>m</sub>k<sub>m</sub>] = E[q<sub>m</sub>]E[k<sub>m</sub>] = 0；Var(q<sub>m</sub>k<sub>m</sub>) = E[q<sub>m</sub>²k<sub>m</sub>²] − 0 = E[q<sub>m</sub>²]E[k<sub>m</sub>²] = 1。d 个乘积项涉及的变量互不重叠，所以相互独立，方差直接相加：Var(q·k) = d。∎</p>
+<p>所以不缩放时，分数的标准差是 √d：d = 256 时是 16。除以 √d 之后方差回到 1，与 d 无关。论文的原话是，分数过大会 <q>pushing the softmax function into regions where it has extremely small gradients</q>（§3.2.1）。为什么梯度会变小？先自己想。</p>
+
+<div class="box ask"><span class="label">课堂提问</span>如果不除以 √d，随着 d 增大，softmax 对分数的梯度会怎样变化？先在对话里写下你的预测和理由（提示：写出 softmax 的雅可比矩阵，看 p 接近 one-hot 时它的每个元素），再展开参考答案，然后用下面的实验验证。
+<details class="reveal"><summary>写完预测再展开</summary>
+<ul>
+  <li>不缩放时分数的标准差是 √d。N 个分数中最大值与次大值的差距也随 √d 放大。</li>
+  <li>softmax 的雅可比是 J = diag(p) − ppᵀ，元素为 ∂p<sub>i</sub>/∂s<sub>j</sub> = p<sub>i</sub>(δ<sub>ij</sub> − p<sub>j</sub>)。当 p 接近 one-hot 向量 e<sub>k</sub>：对角元 p<sub>k</sub>(1 − p<sub>k</sub>) → 0；其余每个元素都含有一个趋于 0 的 p<sub>i</sub>。所以 J → 0。</li>
+  <li>反向传播时 ∂L/∂s = Jᵀ ∂L/∂p。J → 0 意味着分数拿不到梯度，W<sub>Q</sub>、W<sub>K</sub> 几乎不更新，注意力模式停在初始化时的随机选择上。</li>
+  <li>结论：d 越大，softmax 越接近 one-hot，梯度越接近 0。除以 √d 让分数的尺度不随 d 变化，梯度也就不随 d 消失。</li>
+</ul>
+</details></div>
+
+<p><strong>实验</strong>：随机采一个 q 和 N = 64 个 k（各分量独立标准正态），看注意力权重。先选「不缩放」，把 d 从 16 依次调到 4096；再切到「除以 √d」和「除以 d」对比。</p>
+<div class="softmax-lab" data-n="64" data-dims="16,64,256,1024,4096" data-default-d="16"></div>
+<p>‖J‖<sub>F</sub> 是雅可比矩阵的 Frobenius 范数，衡量 softmax 能把多少梯度传回分数。作为参照：完全均匀的 64 维 softmax，‖J‖<sub>F</sub> = √63 / 64 ≈ 0.124。</p>
+
+<h3>为什么是 √d，不是 d</h3>
+<p>除以 d<sup>a</sup> 后，分数方差是 d / d<sup>2a</sup> = d<sup>1−2a</sup>，只有 a = 1/2 时与 d 无关。如果除以 d（a = 1），方差是 1/d：分数全挤在 0 附近，softmax 趋于均匀，每个权重约 1/N，注意力分不清哪个 key 更相关。在实验里选「除以 d」、d = 4096 可以看到这一点。</p>
+<div class="box"><span class="label">进阶：面试加分点</span>上面的推导假设 q、k 独立，这只在初始化时成立。<a href="https://arxiv.org/abs/2203.03466">μP（Tensor Programs V）</a>的 Definition 4.1 恰恰改用 1/d 缩放：训练后 q 与 k 变得相关，q·k 按大数定律随 d 线性增长，而不是按中心极限定理随 √d 增长。面试被问到「为什么除以 √d 而不是 d」，先给出方差推导，再补这一点。另外，报告 Eq.2 里的 q 是经过 per-head normalization 和 partial RoPE 之后的向量，归一化在 L02 讲。</div>
+
+<h2>五、因果掩码</h2>
+<p>语言模型按自回归方式分解联合概率：</p>
+<p class="eq">p(x<sub>1</sub>, …, x<sub>N</sub>) = Π<sub>i</sub> p(x<sub>i</sub> | x<sub>&lt;i</sub>)</p>
+<p>训练时，一次前向就并行算出所有 N 个位置的预测，位置 i 预测 x<sub>i+1</sub>（这种喂真实前缀的训练方式叫 teacher forcing）。所以位置 i 的输出绝不能依赖 j &gt; i 的 token，否则它直接看到了答案。</p>
+<p><strong>做法</strong>：在 softmax <em>之前</em>给分数加上掩码 M：</p>
+<p class="eq">M<sub>ij</sub> = 0（j ≤ i），&nbsp; M<sub>ij</sub> = −∞（j &gt; i）；&nbsp; A = softmax(S + M)</p>
+<p>exp(−∞) = 0，所以 j &gt; i 的权重恰好为 0，剩下的权重在 j ≤ i 上自动重新归一化。下图是 N = 6 时 S + M 的样子，行是 query 位置 i，列是 key 位置 j：</p>
+<div class="maskgrid" style="--n:6" role="img" aria-label="6 乘 6 的因果掩码：下三角含对角线保留，上三角为负无穷">
+  <span class="h"></span><span class="h">j=1</span><span class="h">2</span><span class="h">3</span><span class="h">4</span><span class="h">5</span><span class="h">6</span>
+  <span class="h">i=1</span><span class="on">s</span><span>−∞</span><span>−∞</span><span>−∞</span><span>−∞</span><span>−∞</span>
+  <span class="h">2</span><span class="on">s</span><span class="on">s</span><span>−∞</span><span>−∞</span><span>−∞</span><span>−∞</span>
+  <span class="h">3</span><span class="on">s</span><span class="on">s</span><span class="on">s</span><span>−∞</span><span>−∞</span><span>−∞</span>
+  <span class="h">4</span><span class="on">s</span><span class="on">s</span><span class="on">s</span><span class="on">s</span><span>−∞</span><span>−∞</span>
+  <span class="h">5</span><span class="on">s</span><span class="on">s</span><span class="on">s</span><span class="on">s</span><span class="on">s</span><span>−∞</span>
+  <span class="h">6</span><span class="on">s</span><span class="on">s</span><span class="on">s</span><span class="on">s</span><span class="on">s</span><span class="on">s</span>
+</div>
+<p>三个常见错误：</p>
+<ul>
+  <li><strong>softmax 之后再把未来的权重乘 0。</strong>分母里仍然有未来 token 的 exp(s<sub>ij</sub>)，未来 token 会改变过去的输出，信息照样泄漏，而且每行的和不再是 1。</li>
+  <li><strong>方向反了，或者把对角线也遮掉。</strong>要遮的是 j &gt; i 的严格上三角；token 可以看见自己。</li>
+  <li><strong>整行都被遮掉。</strong>那一行的 softmax 是 0/0，结果是 NaN。因果掩码总保留对角线，不会出现这种情况；但叠加 padding 掩码时要小心。</li>
+</ul>
+<p>对照报告：Eq.2 的 S<sub>i</sub> 里 j ≤ i 就是因果掩码。M4 只是把允许的集合进一步缩小到被选中的块，相当于在 S<sub>i</sub> 之外全部填 −∞。</p>
+
+<h2>六、多头注意力</h2>
+<p>一次 softmax 只给每个 query 一组权重。多头注意力用 H 组独立的投影，让不同的头在不同的子空间里关注不同的位置：</p>
+<p class="eq">head<sub>t</sub> = Attention(XW<sub>Q</sub><sup>(t)</sup>, XW<sub>K</sub><sup>(t)</sup>, XW<sub>V</sub><sup>(t)</sup>)，&nbsp; MultiHead(X) = Concat(head<sub>1</sub>, …, head<sub>H</sub>) W<sub>O</sub>，&nbsp; W<sub>O</sub> ∈ ℝ<sup>Hd<sub>v</sub>×h</sup></p>
+<p><strong>实现时</strong>不会真的写 H 次循环：把 H 个 W<sub>Q</sub><sup>(t)</sup> 横向拼成一个 h × Hd<sub>k</sub> 的矩阵，一次矩阵乘法算完，再把形状从 (B, N, H·d<sub>k</sub>) 变成 (B, N, H, d<sub>k</sub>)，转置成 (B, H, N, d<sub>k</sub>)。每个头独立做注意力，最后反过来：转置回 (B, N, H, d<sub>v</sub>)，合并成 (B, N, H·d<sub>v</sub>)，乘 W<sub>O</sub>。</p>
+<p><strong>参数量</strong>（不含 bias）：若 Hd<sub>k</sub> = Hd<sub>v</sub> = h，则 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>、W<sub>O</sub> 各 h²，共 4h²，与头数 H 无关。分多少个头不改变参数量，只改变子空间的切法。</p>
+<p><strong>M4</strong>：H<sub>q</sub> = 128 个 query 头，每头输出 192 维，拼起来是 128 × 192 = 24,576 维，再由 W<sub>O</sub> 投影回 7168 维。它的 128 个头共用同一个 K/V 头，这是 L04 的内容。</p>
+
+<h2>七、复杂度</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>运算（单头，长度 N）</th><th>形状</th><th class="num">FLOPs</th></tr></thead>
+  <tbody>
+    <tr><td>S = QKᵀ</td><td>(N×d<sub>k</sub>)(d<sub>k</sub>×N)</td><td class="num">2N²d<sub>k</sub></td></tr>
+    <tr><td>softmax</td><td>N×N</td><td class="num">O(N²)</td></tr>
+    <tr><td>O = AV</td><td>(N×N)(N×d<sub>v</sub>)</td><td class="num">2N²d<sub>v</sub></td></tr>
+  </tbody>
+</table></div>
+<p>时间是 O(N²d)。如果把 S 或 A 存下来，显存是 O(N²)。Q、K、V 和 W<sub>O</sub> 的投影只随 N 线性增长，所以序列越长，注意力本身占的比重越大。</p>
+<p>代入 M4 的 1M 上下文：N = 2<sup>20</sup>，单个头的分数矩阵有 2<sup>40</sup> ≈ 1.1 × 10<sup>12</sup> 个元素，用 BF16 存就是 2 TiB。这引出两条路：</p>
+<ul>
+  <li><strong>不存 N×N 矩阵</strong>：FlashAttention 分块计算，显存降到 O(N)，但 FLOPs 不变（L08）。</li>
+  <li><strong>不算全部 N 个 key</strong>：M4 的每个 query 只对 k × B<sub>k</sub> = 128 × 16 = 2,048 个 token 做注意力。N = 1M 时，每个 query 的分数计算量少了 512 倍（L09）。</li>
+</ul>
+
+<h2>八、动手：从零实现</h2>
+<p>作业代码在 <a href="../exercises/l01_attention.py"><code>exercises/l01_attention.py</code></a>。你只需要补两个 TODO：<code>attention()</code> 和 <code>MultiHeadCausalAttention.forward()</code>，不许调用 <code>F.scaled_dot_product_attention</code> 或 <code>nn.MultiheadAttention</code>。文件末尾有 4 个测试：</p>
+<ol>
+  <li>和 <code>F.scaled_dot_product_attention</code> 逐元素对齐（float64，误差 &lt; 10<sup>−10</sup>，包含 d<sub>v</sub> ≠ d<sub>k</sub>）；</li>
+  <li>分数很大时输出没有 nan/inf；</li>
+  <li>多头版本和 <code>nn.MultiheadAttention</code> 一致；</li>
+  <li>改动未来的输入，过去的输出不变。</li>
+</ol>
+<p>先装环境（只需一次）。在项目根目录运行：</p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install torch numpy
+python3 exercises/l01_attention.py</code></pre>
+<p>测试都在 CPU 上跑，float64 不需要 MPS。没实现时会显示 4 个 TODO，全部 PASS 才算完成。</p>
+<details class="reveal"><summary>卡住超过 15 分钟再展开提示</summary>
+<ul>
+  <li>转置最后两维：<code>k.transpose(-2, -1)</code>。</li>
+  <li>允许的位置：<code>torch.ones(N, N, dtype=torch.bool).tril()</code>；用 <code>scores.masked_fill(~allowed, float("-inf"))</code> 填 −∞。</li>
+  <li>直接用 <code>scores.softmax(dim=-1)</code>。它内部会先减去每行最大值，所以不会溢出；自己写 <code>exp</code> 会在测试 2 上失败。</li>
+  <li>拆头用 <code>view(B, N, H, d)</code> 再 <code>transpose(1, 2)</code>；拼回时先 <code>transpose(1, 2)</code> 再 <code>reshape(B, N, H * d_v)</code>。顺序错了，测试 3 和 4 会失败。</li>
+</ul>
+</details>
+
+<h2>九、课堂练习（6 题）</h2>
+<p>同样先选把握程度。做完后到最下面复制结果发给我。</p>
+
+<section data-quiz-set="L01" data-confidence>
+
+<div class="quiz" data-qid="P1" data-answer="2" data-group="课堂练习（L01）" data-ref="L01 §三">
+  <div class="qhead"><span class="qno">P1</span><span>形状</span></div>
+  <p class="q">M4 主分支里，单个 query 头的注意力输出 o<sub>h,i</sub> 是几维？</p>
+  <button class="opt">64 维</button>
+  <button class="opt">128 维</button>
+  <button class="opt">192 维</button>
+  <button class="opt">256 维</button>
+  <div class="why">
+    <p>o<sub>h,i</sub> 是各个 v<sub>j</sub> 的加权和，维度等于 v 的维度。Eq.1 里 v<sub>j</sub> = c<sub>j</sub><sup>N</sup> ∈ ℝ<sup>d<sub>h</sub>−d<sub>R</sub></sup>，即 256 − 64 = 192 维。256 是 q、k 的维度，64 是做 RoPE 的维度。128 个头拼起来是 24,576 维，再投影回 7168。</p>
+    <p class="goto">出处：<a href="../MiniMax_M4_Technical_Report.pdf#page=5">报告 Eq.1（p.5）</a>、Eq.2（p.6）</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="P2" data-answer="1" data-group="课堂练习（L01）" data-ref="L01 §四">
+  <div class="qhead"><span class="qno">P2</span><span>推导迁移</span></div>
+  <p class="q">把命题的条件改成：q、k 各分量独立、均值 0、方差 σ²。Var(q·k) 等于？</p>
+  <button class="opt">d · σ²</button>
+  <button class="opt">d · σ⁴</button>
+  <button class="opt">√d · σ²</button>
+  <button class="opt">d² · σ⁴</button>
+  <div class="why">
+    <p>Var(q<sub>m</sub>k<sub>m</sub>) = E[q<sub>m</sub>²]E[k<sub>m</sub>²] = σ² · σ² = σ⁴，d 项独立相加得 dσ⁴。标准差是 √d·σ²，这才是让分数方差归一的除数。σ = 1 时退化为课上的结论。</p>
+    <p class="goto">精讲：本课第四节</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="P3" data-answer="0" data-group="课堂练习（L01）" data-ref="L01 §五">
+  <div class="qhead"><span class="qno">P3</span><span>因果掩码</span></div>
+  <p class="q">下面哪种做法能正确实现因果掩码？</p>
+  <button class="opt">softmax 之前，把 j &gt; i 的分数设为 −∞</button>
+  <button class="opt">softmax 之后，把 j &gt; i 的权重乘以 0</button>
+  <button class="opt">softmax 之前，把 j &lt; i 的分数设为 −∞</button>
+  <button class="opt">softmax 之后，把 j ≥ i 的权重乘以 0</button>
+  <div class="why">
+    <p>B：分母里还有未来 token 的 exp(s<sub>ij</sub>)，未来照样影响过去，每行的和也不再是 1。作业的测试 4 专门抓这个错误。C：方向反了，变成只看未来。D：在 softmax 之后处理，还把对角线也遮掉了。</p>
+    <p class="goto">出处：Attention Is All You Need §3.2.3 · 精讲：本课第五节</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="P4" data-answer="3" data-group="课堂练习（L01）" data-ref="L01 §四">
+  <div class="qhead"><span class="qno">P4</span><span>面试高频</span></div>
+  <p class="q">为什么缩放因子用 √d<sub>k</sub>，而不是 d<sub>k</sub>？</p>
+  <button class="opt">除以 d 后点积的方差仍然随 d 增长</button>
+  <button class="opt">除以 d 会让 FP16 下 softmax 溢出</button>
+  <button class="opt">除以 d 会破坏每一行的权重之和为 1</button>
+  <button class="opt">除以 d 后方差为 1/d，权重趋于均匀</button>
+  <div class="why">
+    <p>除以 d<sup>a</sup> 后方差是 d<sup>1−2a</sup>，只有 a = 1/2 时与 d 无关。除以 d 时方差 1/d → 0，softmax 趋于均匀，注意力失去分辨力。分数变小只会更不容易溢出；无论怎么缩放，softmax 每行之和都是 1。</p>
+    <p>进阶：μP 在训练后 q、k 相关的前提下改用 1/d。</p>
+    <p class="goto">出处：Attention Is All You Need §3.2.1 脚注；<a href="https://arxiv.org/abs/2203.03466">Tensor Programs V</a> Def. 4.1</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="P5" data-answer="2" data-group="课堂练习（L01）" data-ref="L01 §七">
+  <div class="qhead"><span class="qno">P5</span><span>复杂度</span></div>
+  <p class="q">上下文 1M token 时，单个头的 N×N 分数矩阵如果用 BF16 完整存下来，大约多大？</p>
+  <button class="opt">约 2 MB</button>
+  <button class="opt">约 2 GB</button>
+  <button class="opt">约 2 TB</button>
+  <button class="opt">约 2 PB</button>
+  <div class="why">
+    <p>N² = (2<sup>20</sup>)² = 2<sup>40</sup> ≈ 1.1 × 10<sup>12</sup> 个元素，每个 2 字节，共 2 TiB。一张 950DT 只有 144 GB HBM。所以 FlashAttention 不存这个矩阵（L08），M4 也不算完整的 N 列（L09）。</p>
+    <p class="goto">精讲：本课第七节</p>
+  </div>
+</div>
+
+<div class="quiz" data-qid="P6" data-answer="1" data-group="课堂练习（L01）" data-ref="L01 §六">
+  <div class="qhead"><span class="qno">P6</span><span>多头</span></div>
+  <p class="q">hidden size 为 h，H 个头，d<sub>k</sub> = d<sub>v</sub> = h/H，不含 bias。多头注意力（含 W<sub>O</sub>）共有多少参数？</p>
+  <button class="opt">3h²</button>
+  <button class="opt">4h²</button>
+  <button class="opt">4h²/H</button>
+  <button class="opt">4H·h²</button>
+  <div class="why">
+    <p>W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub> 各是 h × H(h/H) = h × h，W<sub>O</sub> 是 h × h，共 4h²，与 H 无关。3h² 漏了输出投影 W<sub>O</sub>。</p>
+    <p class="goto">出处：Attention Is All You Need §3.2.2 · 精讲：本课第六节</p>
+  </div>
+</div>
+
+</section>
+
+<div class="quiz-report" data-report="L01" data-title="L01 测验结果"></div>
+
+<h2>十、作业</h2>
+<div class="box hw"><span class="label">作业</span>
+<ol>
+  <li><strong>推导</strong>：设 p = softmax(s)，s ∈ ℝ<sup>N</sup>。
+    <ol type="a">
+      <li>证明雅可比 J = ∂p/∂s = diag(p) − ppᵀ。</li>
+      <li>证明 J<strong>1</strong> = 0，并解释它的含义：给所有分数加同一个常数，输出不变。</li>
+      <li>证明对任意 x ∈ ℝ<sup>N</sup>，xᵀJx 等于 x 在分布 p 下的方差，由此得出 J 半正定。</li>
+      <li>算出 p 为均匀分布时的 ‖J‖<sub>F</sub>，验证 N = 64 时约为 0.124。</li>
+    </ol>
+  </li>
+  <li><strong>编码</strong>：完成 <code>exercises/l01_attention.py</code>，跑到 4/4 PASS，把终端输出贴给我。</li>
+  <li><strong>回忆练习</strong>：关掉本页，在纸上画出多头因果注意力的数据流，标出每一步的张量形状，从 X ∈ ℝ<sup>B×N×h</sup> 一直画到输出。</li>
+</ol>
+</div>
+<div class="box iq"><span class="label">面试题（口述 2 分钟）</span>为什么注意力要除以 √d，而不是 d？注意力的时间和空间复杂度是多少？长上下文时有哪些办法降低它？把文字稿发给我批改。</div>
+
+<div class="box src"><span class="label">主读</span><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a> §3.2（p.3–5）：3.2.1 缩放点积，3.2.2 多头，3.2.3 第三条讲掩码。再对照<a href="../MiniMax_M4_Technical_Report.pdf#page=6">报告 Eq.2（p.6）</a>。做完编码作业后，再对照 <a href="https://nlp.seas.harvard.edu/annotated-transformer/">The Annotated Transformer</a> 的 attention 一节和 PyTorch <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html"><code>scaled_dot_product_attention</code> 文档</a>里的参考实现。</div>
+
+<div class="box ask"><span class="label">随时提问</span>哪一步推导没看懂、实验结果和你的预测不一样，或者代码报了看不懂的错，直接在对话里问我。</div>
+
+<p class="foot">下一课：L02 Transformer Block：Pre-Norm、RMSNorm、SwiGLU · <a href="../reference/syllabus.html">课程大纲</a> · <a href="../reference/glossary.html">术语表</a> · 作答记录只保存在本机浏览器。</p>
+</main>
+</body>
+</html>
