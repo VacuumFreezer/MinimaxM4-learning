@@ -29,3 +29,7 @@
 - 编码作业放在 exercises/lNN_*.py：骨架 + TODO + 自带测试（纯 python 运行，不依赖 pytest），参考答案不进仓库。出题前在 scratchpad 的 venv 里用正确解和常见错误解各跑一遍测试。
 - 术语表 reference/glossary.html：每课新出现的符号和术语都补进去，课件用词与之一致。
 - 学习者的环境：在项目根目录建 .venv（已加入 .gitignore），装 torch + numpy。
+- 公式一律写成 TeX：行内 `<tex-math>d_k</tex-math>`，独立行 `<tex-math display>…</tex-math>`（`& < >` 按 HTML 转义）。不要再用 `<sub>`/`<sup>` 手拼公式。改完运行 `node tools/render_math.mjs`（预渲染成 KaTeX，并生成裁剪过字体的 assets/katex.css），再运行 `python3 tools/inline_assets.py`。第一次需要 `npm --prefix tools install`。
+- 公式里不要用 \mathfrak、\mathscr、\mathsf、\texttt（字体没内嵌，脚本会报错）；指示函数写 `\mathbf{1}`；中文放在公式外，必要时用 `\text{…}`。
+- app 的文件预览打不开超过 512 KiB 的本地文件。inline_assets.py 会对超过 480 KB 的页面报警；L01 约 400 KB，公式多的课注意体积，必要时拆课。
+- UI 标签（按钮上的「除以 √d」等）保持纯文本，和组件里的文字一致。

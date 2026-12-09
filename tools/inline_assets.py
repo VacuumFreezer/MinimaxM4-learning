@@ -41,6 +41,9 @@ def script(m):
     return f'<script data-asset="{m.group(1)}">\n{asset(m.group(1))}\n</script>'
 
 
+# app 的文件预览打不开超过 512 KiB 的本地文件，留一点余量
+SIZE_LIMIT = 480 * 1024
+
 for page in PAGES:
     html = page.read_text(encoding="utf-8")
     out = LINK.sub(style, html)
@@ -52,3 +55,6 @@ for page in PAGES:
         print("updated", page.relative_to(ROOT))
     else:
         print("unchanged", page.relative_to(ROOT))
+    size = len(out.encode("utf-8"))
+    if size > SIZE_LIMIT:
+        print(f"  警告：{page.relative_to(ROOT)} 有 {size // 1024} KB，超过 {SIZE_LIMIT // 1024} KB，app 预览可能打不开。考虑拆成两课。")

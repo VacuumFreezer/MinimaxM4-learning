@@ -31,10 +31,16 @@ open reference/syllabus.html
 
 报告 PDF 在仓库根目录：[MiniMax_M4_Technical_Report.pdf](MiniMax_M4_Technical_Report.pdf)（15 MB）。课件里指向报告页码的链接都指向这个文件。
 
-## 修改共享组件后
+## 修改共享组件或公式后
 
-页面已经内嵌了样式和脚本，所以在 app 预览这种读不到相对路径的环境里也能正常显示。改完 `assets/` 后，运行下面的命令，把改动同步到所有页面：
+页面已经内嵌了样式、脚本和公式字体，所以在 app 预览这种读不到相对路径的环境里也能正常显示。公式用 KaTeX 预渲染，打开页面时不需要联网或运行脚本。
+
+改完公式（`<tex-math>` 标签）或 `assets/` 后，运行下面的命令，把改动同步到所有页面。第一次运行前先装 KaTeX：
 
 ```bash
-python3 tools/inline_assets.py
+npm --prefix tools install
+```
+
+```bash
+node tools/render_math.mjs && python3 tools/inline_assets.py
 ```

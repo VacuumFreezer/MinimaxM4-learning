@@ -1,0 +1,10 @@
+{
+  "name": "m4-course-tools",
+  "private": true,
+  "description": "构建课件用的工具：把 <tex-math> 预渲染成 KaTeX HTML",
+  "type": "module",
+  "dependencies": {
+    "katex": "0.16.47",
+    "subset-font": "2.10.0"
+  }
+}
