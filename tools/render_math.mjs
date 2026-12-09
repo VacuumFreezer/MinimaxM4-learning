@@ -130,7 +130,7 @@ async function buildCss() {
   console.log(`assets/katex.css ${(Buffer.byteLength(banner + out) / 1024).toFixed(0)} KB（${kept.join("，")}）`);
 }
 
-const pages = ["lessons", "reference"].flatMap((d) =>
+const pages = ["lessons", "reference", "notebook"].flatMap((d) =>
   fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith(".html")).sort().map((f) => path.join(ROOT, d, f)),
 );
 pages.forEach(renderPage);

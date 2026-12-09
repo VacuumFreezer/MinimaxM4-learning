@@ -1,4 +1,4 @@
-"""把 assets/ 里的共享样式和脚本内联进 lessons/ 与 reference/ 的每个 HTML。
+"""把 assets/ 里的共享样式和脚本内联进 lessons/、reference/ 与 notebook/ 的每个 HTML。
 
 为什么：在某些查看器里（例如 app 的文件预览）页面会被转成 data: 快照，
 相对路径 ../assets/… 无法加载，测验脚本不运行、答案直接露出来。内联后每页自包含。
@@ -17,7 +17,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
-PAGES = sorted((ROOT / "lessons").glob("*.html")) + sorted((ROOT / "reference").glob("*.html"))
+PAGES = [p for d in ("lessons", "reference", "notebook") for p in sorted((ROOT / d).glob("*.html"))]
 
 LINK = re.compile(r'<link rel="stylesheet" href="\.\./assets/([\w.-]+\.css)">')
 STYLE = re.compile(r'<style data-asset="([\w.-]+\.css)">.*?</style>', re.S)

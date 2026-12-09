@@ -13,7 +13,7 @@
 - LLM 专题：L00 的 15 题几乎都不会，从 L01 起逐课精讲，不跳课。
 - 时间：每周 6–10 小时，每周 3 课。
 - 方向：算法与 infra 都要，进阶课同样精讲。
-- 环境：Apple M4，16 GB 内存，Python 3.13，还没装 numpy / torch。第一道编码作业前先装环境，用 CPU / MPS 小规模实验。
+- 环境：Apple M4，16 GB 内存。2026-12-09 起代码作业都在 Colab 或在线 Jupyter 上做，本机不装 Python 环境。
 
 ## 授课约定
 - 课程大纲：reference/syllabus.html；共享样式：assets/course.css；进度：assets/progress.js
@@ -26,10 +26,19 @@
 - 课件必须自包含：app 的文件预览会把页面转成 data: 快照，../assets/ 无法加载、localStorage 不可用、location.reload() 无效。改完 assets/ 后运行 `python3 tools/inline_assets.py` 把样式和脚本内联进 lessons/ 与 reference/ 的每个页面。
 - 同一课的「课前回顾」和「课堂练习」用同一个 data-quiz-set，分成两个 section，共用一个汇总面板（quiz.js 支持）。
 - softmax 饱和实验组件 assets/softmax-lab.js（`<div class="softmax-lab" data-n data-dims data-default-d>`），L06 温度、L09 indexer 可复用。掩码示意图用 `.maskgrid`（course.css）。
-- 编码作业放在 exercises/lNN_*.py：骨架 + TODO + 自带测试（纯 python 运行，不依赖 pytest），参考答案不进仓库。出题前在 scratchpad 的 venv 里用正确解和常见错误解各跑一遍测试。
+- 编码作业放在 exercises/lNN_*.ipynb，在 Colab 里做：首个单元格写说明（先「在云端硬盘中保存一份副本」）→ import → 每个 TODO 一个单元格 → 测试定义（不用改）→ 运行测试的单元格（PASS / FAIL / TODO / ERROR 逐条打印，不用 sys.exit，单个测试报错不影响其他测试）。参考答案不进仓库。出题前在 scratchpad 的 venv 里用正确解和常见错误解各跑一遍所有代码单元格。
+- 课件里的作业链接指向 Colab：`https://colab.research.google.com/github/VacuumFreezer/MinimaxM4-learning/blob/main/exercises/<文件>.ipynb`，推送到 GitHub 后才能打开（仓库是公开的）。
+- 规模按 Colab 免费档设计：默认 CPU 运行时能跑完；需要 GPU 的作业写明「运行时 → 更改运行时类型 → T4 GPU」。
 - 术语表 reference/glossary.html：每课新出现的符号和术语都补进去，课件用词与之一致。
-- 学习者的环境：在项目根目录建 .venv（已加入 .gitignore），装 torch + numpy。
 - 公式一律写成 TeX：行内 `<tex-math>d_k</tex-math>`，独立行 `<tex-math display>…</tex-math>`（`& < >` 按 HTML 转义）。不要再用 `<sub>`/`<sup>` 手拼公式。改完运行 `node tools/render_math.mjs`（预渲染成 KaTeX，并生成裁剪过字体的 assets/katex.css），再运行 `python3 tools/inline_assets.py`。第一次需要 `npm --prefix tools install`。
 - 公式里不要用 \mathfrak、\mathscr、\mathsf、\texttt（字体没内嵌，脚本会报错）；指示函数写 `\mathbf{1}`；中文放在公式外，必要时用 `\text{…}`。
 - app 的文件预览打不开超过 512 KiB 的本地文件。inline_assets.py 会对超过 480 KB 的页面报警；L01 约 400 KB，公式多的课注意体积，必要时拆课。
 - UI 标签（按钮上的「除以 √d」等）保持纯文本，和组件里的文字一致。
+
+## 答疑笔记（notebook/）
+- 每课一页 `notebook/lNN.html`，课号命名（l01 = L01），和课件的发布编号无关。
+- 内容来源：主 session 和答疑 session（M4 课程答疑）里学习者问过的问题。一课学完、或学习者要求时，由主 session 读答疑 session 的记录整理进来；答疑 session 不改仓库。
+- 每条 `<article class="note" id="qN">`：`.note-head`（编号、课件小节、日期）→ `h2.note-q`（学习者的问题，只做最小改写）→ `.note-a`（`.box.key` 结论 → 推导 → 可选 `.box.warn` 易错）→ `details.reveal` 检查题（答案折叠）。页首 `.note-summary` 每条一句话要点。
+- 精炼的标准：保留结论、推导和数字，删掉对话里的寒暄和重复；符号跟术语表一致；作业里暴露的错误可以写进「易错」，但不写参考解。
+- 复习模式由 assets/notebook.js 提供：隐藏要点速览和所有 `.note-a`，只留问题和检查题。
+- 新建页面后，在课件的「随时提问」框和页脚、大纲对应课的条目、README 里加链接。

@@ -6,5 +6,5 @@
 
 **Implications**
 - L00 不再重测。以后在 L07、L17、L27 等阶段起点用课前回顾检查进度。
-- 本机是 Apple M4、16 GB 内存、Python 3.13，还没装 numpy 和 torch。第一道编码作业之前先装环境（CPU / MPS 小规模即可），编码作业的规模按 16 GB 内存设计。
+- 本机是 Apple M4、16 GB 内存、Python 3.13，还没装 numpy 和 torch。第一道编码作业之前先装环境（CPU / MPS 小规模即可），编码作业的规模按 16 GB 内存设计。（2026-12-09 更新：学习者决定代码作业都在 Colab 或在线 Jupyter 上做，本机不装环境，规模按 Colab 免费档设计。见 NOTES.md。）
 - 节奏：每周 6–10 小时，每周 3 课；算法与 infra 两边都要，进阶课同样精讲。

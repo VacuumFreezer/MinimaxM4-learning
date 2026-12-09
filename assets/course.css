@@ -253,6 +253,24 @@ details.reveal { font-family: var(--sans); font-size: .92rem; margin: .6rem 0 0;
 details.reveal > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
 details.reveal[open] > summary { margin-bottom: .4rem; }
 
+/* 答疑笔记（notebook/*.html）：每条是 <article class="note">，复习模式由 assets/notebook.js 提供 */
+.box.key { border-color: var(--accent); background: var(--accent-soft); }
+.box.key .label { color: var(--accent); }
+.box.warn { border-color: var(--bad); }
+.box.warn .label { color: var(--bad); }
+.note-bar { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; margin: 1.5rem 0 0; font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+.note-bar .btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.note-summary ol { font-size: .95rem; }
+.note { margin: 3rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.note-head { display: flex; gap: .6rem; align-items: baseline; margin: 0; font-family: var(--sans); font-size: .78rem; color: var(--muted); }
+.note-head .qno { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+h2.note-q { margin: .3rem 0 1rem; padding-top: 0; border-top: 0; font-size: 1.2rem; }
+.note-show { display: none; margin: 0 0 1rem; }
+body.review .note-summary { display: none; }
+body.review .note:not(.shown) .note-a { display: none; }
+body.review .note:not(.shown) .note-show { display: inline-block; }
+.note details.reveal { border-top: 1px dashed var(--rule); padding-top: .7rem; margin-top: 1.25rem; }
+
 /* 页脚 */
 .foot { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: .82rem; color: var(--muted); }
 
@@ -278,5 +296,6 @@ details.reveal[open] > summary { margin-bottom: .4rem; }
   .quiz .conf, .quiz-report .actions, .survey, .softmax-lab .lab-row { display: none; }
   .quiz, .quiz-report { break-inside: avoid; }
   details.lesson, .box, .phase, .stat { break-inside: avoid; }
+  body.review .note-summary, body.review .note .note-a { display: block !important; }
   h2 { break-after: avoid; }
 }
