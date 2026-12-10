@@ -28,6 +28,7 @@
 - softmax 饱和实验组件 assets/softmax-lab.js（`<div class="softmax-lab" data-n data-dims data-default-d>`），L06 温度、L09 indexer 可复用。掩码示意图用 `.maskgrid`（course.css）。
 - 编码作业放在 exercises/lNN_*.ipynb，在 Colab 里做：首个单元格写说明（先「在云端硬盘中保存一份副本」）→ import → 每个 TODO 一个单元格 → 测试定义（不用改）→ 运行测试的单元格（PASS / FAIL / TODO / ERROR 逐条打印，不用 sys.exit，单个测试报错不影响其他测试）。参考答案不进仓库。出题前在 scratchpad 的 venv 里用正确解和常见错误解各跑一遍所有代码单元格。
 - 课件里的作业链接指向 Colab：`https://colab.research.google.com/github/VacuumFreezer/MinimaxM4-learning/blob/main/exercises/<文件>.ipynb`，推送到 GitHub 后才能打开（仓库是公开的）。
+- 批改时从学习者的 Google 云端硬盘读作业：学习者「在云端硬盘中保存一份副本」后，文件名是 `Copy of lNN_*.ipynb`。用云端硬盘连接按标题搜索、下载，在 scratchpad 的 torch 环境里跳过 `google.colab` 单元格，按顺序重跑所有代码单元格。从 GitHub 链接直接打开的临时副本不会保存，我也读不到。
 - 规模按 Colab 免费档设计：默认 CPU 运行时能跑完；需要 GPU 的作业写明「运行时 → 更改运行时类型 → T4 GPU」。
 - 术语表 reference/glossary.html：每课新出现的符号和术语都补进去，课件用词与之一致。
 - 公式一律写成 TeX：行内 `<tex-math>d_k</tex-math>`，独立行 `<tex-math display>…</tex-math>`（`& < >` 按 HTML 转义）。不要再用 `<sub>`/`<sup>` 手拼公式。改完运行 `node tools/render_math.mjs`（预渲染成 KaTeX，并生成裁剪过字体的 assets/katex.css），再运行 `python3 tools/inline_assets.py`。第一次需要 `npm --prefix tools install`。
