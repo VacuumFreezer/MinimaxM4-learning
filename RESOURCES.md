@@ -27,6 +27,8 @@
 - [PyTorch scaled_dot_product_attention 文档](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html) ✓已核实 — 官方实现与参考代码，L01 作业的对照基准。
 - [RMSNorm](https://arxiv.org/abs/1910.07467) / [GLU Variants (SwiGLU)](https://arxiv.org/abs/2002.05202) ✓ — L02。
 - [MQA: Fast Transformer Decoding](https://arxiv.org/abs/1911.02150) ✓（报告直接引用）/ [GQA](https://arxiv.org/abs/2305.13245) ✓ / [DeepSeek-V2 (MLA)](https://arxiv.org/abs/2405.04434) — L03–L04。
+  Shazeer 2019 已核对（2026-12-11，arXiv HTML 版）：§2.4.1 增量 MHA 的访存/算术比 Θ(n/d + 1/b)，§3.1 MQA 为 Θ(1/d + n/(dh) + 1/b)；Table 2 decoder 每 token 46 → 3.8 μs（TPUv2，batch 1024）；Table 1 beam-4 BLEU 28.4 → 28.5。
+- [Llama 3](https://arxiv.org/abs/2407.21783) Table 3 ✓（2026-12-11 核对）— 8B/70B/405B 都是 8 个 KV 头；§3.2 说用 GQA 是为了提速、减小 KV cache。L03 的算例。LLaMA Table 2（6.7B：4096 维、32 头、32 层）同日核对。
 
 ### U2 位置编码与长上下文
 - [RoFormer (RoPE)](https://arxiv.org/abs/2104.09864) ✓ — L05。

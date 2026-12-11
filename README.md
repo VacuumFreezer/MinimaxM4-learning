@@ -8,6 +8,7 @@
 - [L00 摸底测验与报告全景](lessons/0001-baseline-quiz.html)
 - [L01 缩放点积注意力与因果掩码](lessons/0002-scaled-dot-product-attention.html) · [L01 答疑笔记](notebook/l01.html) · [术语表](reference/glossary.html)
 - [L02 Transformer Block：Pre-Norm、RMSNorm、SwiGLU](lessons/0003-transformer-block.html) · [L02 答疑笔记](notebook/l02.html)
+- [L03 KV Cache 与显存账本](lessons/0004-kv-cache.html)
 - [学习目标](MISSION.md) · [参考资料](RESOURCES.md) · [学习记录](learning-records/)
 
 GitHub 不会渲染 HTML 页面。请先把仓库克隆到本地，再用浏览器打开：
