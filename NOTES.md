@@ -24,6 +24,7 @@
 - 课件文件编号按发布顺序递增，与课程编号无关：lessons/0001-baseline-quiz.html = L00。
 - 测验组件 assets/quiz.js：先选把握程度再作答；作答存在 localStorage（m4course.quiz.v1）；汇总面板生成「复制结果」文本供学习者贴回对话。猜对按未掌握处理。
 - 课件必须自包含：app 的文件预览会把页面转成 data: 快照，../assets/ 无法加载、localStorage 不可用、location.reload() 无效。改完 assets/ 后运行 `python3 tools/inline_assets.py` 把样式和脚本内联进 lessons/ 与 reference/ 的每个页面。
+- app 的文件预览一次只显示一个文件，页面之间的链接点不开（提示「This tab shows a single file and can't follow links」）。在 app 里浏览课程用浏览器面板：启动 `.claude/launch.json` 里的 `course` 服务（`python3 -m http.server 8765`），从 http://localhost:8765/reference/syllabus.html 进入，链接都能点（2026-12-11 实测）。也可以在终端用 `open` 交给系统浏览器。测验作答按来源分别存，localhost:8765 和 file:// 的记录不互通。
 - 同一课的「课前回顾」和「课堂练习」用同一个 data-quiz-set，分成两个 section，共用一个汇总面板（quiz.js 支持）。
 - softmax 饱和实验组件 assets/softmax-lab.js（`<div class="softmax-lab" data-n data-dims data-default-d>`），L06 温度、L09 indexer 可复用。掩码示意图用 `.maskgrid`（course.css）。
 - 编码作业放在 exercises/lNN_*.ipynb，在 Colab 里做：首个单元格写说明（先「在云端硬盘中保存一份副本」）→ import → 每个 TODO 一个单元格 → 测试定义（不用改）→ 运行测试的单元格（PASS / FAIL / TODO / ERROR 逐条打印，不用 sys.exit，单个测试报错不影响其他测试）。参考答案不进仓库。出题前在 scratchpad 的 venv 里用正确解和常见错误解各跑一遍所有代码单元格。

@@ -17,6 +17,12 @@ GitHub 不会渲染 HTML 页面。请先把仓库克隆到本地，再用浏览�
 open reference/syllabus.html
 ```
 
+在 Claude 桌面 app 里，文件预览一次只显示一个文件，点不开页面之间的链接。改用 app 的浏览器面板：在仓库根目录启动本地服务，再打开 <http://localhost:8765/reference/syllabus.html>。
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
 ## 目录
 
 | 路径 | 内容 |
