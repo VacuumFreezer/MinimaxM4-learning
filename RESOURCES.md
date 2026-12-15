@@ -26,9 +26,11 @@
 - [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/) ✓已核实 — 逐行代码注释版 Transformer。L01–L02。
 - [PyTorch scaled_dot_product_attention 文档](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html) ✓已核实 — 官方实现与参考代码，L01 作业的对照基准。
 - [RMSNorm](https://arxiv.org/abs/1910.07467) / [GLU Variants (SwiGLU)](https://arxiv.org/abs/2002.05202) ✓ — L02。
-- [MQA: Fast Transformer Decoding](https://arxiv.org/abs/1911.02150) ✓（报告直接引用）/ [GQA](https://arxiv.org/abs/2305.13245) ✓ / [DeepSeek-V2 (MLA)](https://arxiv.org/abs/2405.04434) — L03–L04。
+- [MQA: Fast Transformer Decoding](https://arxiv.org/abs/1911.02150) ✓（报告直接引用）/ [GQA](https://arxiv.org/abs/2305.13245) ✓ / [DeepSeek-V2 (MLA)](https://arxiv.org/abs/2405.04434) ✓ — L03–L04。
   Shazeer 2019 已核对（2026-12-11，arXiv HTML 版）：§2.4.1 增量 MHA 的访存/算术比 Θ(n/d + 1/b)，§3.1 MQA 为 Θ(1/d + n/(dh) + 1/b)；Table 2 decoder 每 token 46 → 3.8 μs（TPUv2，batch 1024）；Table 1 beam-4 BLEU 28.4 → 28.5。
-- [Llama 3](https://arxiv.org/abs/2407.21783) Table 3 ✓（2026-12-11 核对）— 8B/70B/405B 都是 8 个 KV 头；§3.2 说用 GQA 是为了提速、减小 KV cache。L03 的算例。LLaMA Table 2（6.7B：4096 维、32 头、32 层）同日核对。
+  GQA 已核对（2026-12-15，arXiv HTML v3）：query 头分成若干组，每组共用一个 KV 头；论文的「GQA-G」中 G 是组数（= KV 头数），与 M4 报告的 G = H_q/H_kv 不同。MHA 检查点转换：组内 K、V 投影取平均 > 取第一个头 > 随机初始化（Fig.4），再用原预训练量 5% 继续训练（α = 0.05）。Table 1（T5-XXL，每样本时间 / 平均分）：MHA 1.51 s / 47.2，GQA-8 0.28 s / 47.1，MQA 0.24 s / 46.6。原文说 MQA「can lead to quality degradation and training instability」。
+  DeepSeek-V2 已核对（2026-12-15，PDF 全文）：§2.1.2 Eq.9–11 低秩 KV 联合压缩，d_c = 512；吸收见 §2.1.2 与附录 C（p.31）；§2.1.3 解耦 RoPE 的原因是 RoPE 矩阵夹在 W_Q 与 W_UK 之间；每 token 每层缓存 d_c + d_h^R = 576 个元素，Table 1 称相当于 2.25 组的 GQA；§3.1.2：60 层、128 头、d_h = 128、d_h^R = 64。附录 D.1 Table 8（7B 稠密，1.33T token）MMLU：MHA 45.2 / GQA-8 41.2 / MQA 37.9；D.2 Table 9：MLA 在 16B、250B 两种 MoE 上 8 组对比 7 组高于 MHA，KV cache 为 MHA 的 14% 与 4%。
+- [Llama 3](https://arxiv.org/abs/2407.21783) Table 3 ✓（2026-12-11 核对）— 8B/70B/405B 都是 8 个 KV 头，query 头 32/64/128（2026-12-15 复核）；§3.2 说用 GQA 是为了提速、减小 KV cache。L03 的算例。LLaMA Table 2（6.7B：4096 维、32 头、32 层）同日核对。
 
 ### U2 位置编码与长上下文
 - [RoFormer (RoPE)](https://arxiv.org/abs/2104.09864) ✓ — L05。
