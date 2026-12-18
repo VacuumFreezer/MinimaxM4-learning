@@ -38,6 +38,7 @@
 
 ### U3 硬件视角
 - [Making Deep Learning Go Brrrr（Horace He）](https://horace.io/brrr_intro.html) — compute/memory/overhead 三分法。L07。
+- [NVIDIA PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html) ✓（2026-12-17 核对，ISA 9.5）— MMA 指令形状。§9.7.16.1：mma 算 D = A*B + C，A 是 M×K、B 是 K×N；BF16 支持 m16n8k8、m16n8k16，需 sm_80。§9.7.17.2：wgmma 的 M 固定 64，N 取 8–256（步长 8），BF16/F16 的 K = 16，需 sm_90a。L04 MMA 与 tile。
 - [FlashAttention](https://arxiv.org/abs/2205.14135) ✓ / [FlashAttention-2](https://arxiv.org/abs/2307.08691) / [Online normalizer for softmax](https://arxiv.org/abs/1805.02867) — L08。
 
 ### U4 稀疏注意力
