@@ -34,6 +34,13 @@
 
 ### U2 位置编码与长上下文
 - [RoFormer (RoPE)](https://arxiv.org/abs/2104.09864) ✓ — L05。
+  RoFormer 已核对（2026-12-18，arXiv HTML v5）：§3.2.1 Eq.12–13 二维复数形式；§3.2.2 Eq.14–16 分块对角 R，θ_i = 10000^{-2(i-1)/d}（i 从 1 数），R_m^T R_n = R_{n-m}；§3.4.2 Eq.34 逐元素实现（交错配对）；§3.4.3 Eq.35–37 用 Abel 变换给出内积的上界，衰减的是 (1/(d/2))Σ|S_j|（Figure 2）。
+- [苏剑林：Transformer 升级之路 2（RoPE）](https://kexue.fm/archives/8265) ✓（2026-12-18 核对）— 复数推导与 Eq.34 相同的实现；θ_i = 10000^{-2i/d}（从 0 数）；远程衰减用 d = 128 画上界；θ 设为可训练后基本不变。L05 主读。
+- [苏剑林：Transformer 升级之路 19（VO-RoPE）](https://kexue.fm/archives/10862) ✓（2026-12-18 核对，报告 p.5 引用）— o_i = R_i^T Σ a_ij R_j v_j = Σ a_ij R_{j-i} v_j；约 1B 类 Llama 模型的 loss：QK-RoPE 2.712，QKVO-RoPE 2.719，VO-RoPE 2.770，NoPE 2.795。L05。
+- [ALiBi](https://arxiv.org/abs/2108.12409) ✓（2026-12-18 核对，arXiv HTML v2）— §3：分数加 m·[-(i-1), …, -1, 0]，n 个头的斜率是首项、公比都为 2^{-8/n} 的几何数列，不学习；摘要：1.3B 模型 1024 训练外推到 2048，困惑度与 2048 训练的正弦编码相同，快 11%、省 11% 内存；§2.2：RoPE 在 L = 512 时多出 200 个 token 内仍改善，比正弦慢；RoPE 不往 value 加位置，作者猜测有利于外推。L05 面试题。
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) §3.5 ✓（2026-12-18 核对）— 正弦编码 PE(pos,2i) = sin(pos/10000^{2i/d_model})，学习的位置向量效果几乎相同（Table 3 (E)）。L05。
+- Hugging Face Llama 实现 ✓（2026-12-18 核对 main 分支）：[`modeling_llama.py`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py) 的 `rotate_half` 是 cat(-x2, x1)，cos、sin 由 cat(freqs, freqs) 得到；[`convert_llama_weights_to_hf.py`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/convert_llama_weights_to_hf.py) 对 q_proj、k_proj 做 `permute`（注释 permute for sliced rotary）。L05。
+- Llama 3 §3.2 ✓（2026-12-18 核对）：RoPE base 提到 500,000，Table 3 写 RoPE θ = 500,000。L05。
 - [Position Interpolation](https://arxiv.org/abs/2306.15595) ✓ / [YaRN](https://arxiv.org/abs/2309.00071)（报告引用）— L06。
 
 ### U3 硬件视角

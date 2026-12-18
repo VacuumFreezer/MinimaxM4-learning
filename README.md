@@ -10,6 +10,7 @@
 - [L02 Transformer Block：Pre-Norm、RMSNorm、SwiGLU](lessons/0003-transformer-block.html) · [L02 答疑笔记](notebook/l02.html)
 - [L03 KV Cache 与显存账本](lessons/0004-kv-cache.html) · [L03 答疑笔记](notebook/l03.html)
 - [L04 MHA → MQA → GQA → MLA](lessons/0005-mha-mqa-gqa-mla.html) · [L04 答疑笔记](notebook/l04.html)
+- [L05 RoPE：旋转位置编码](lessons/0006-rope.html)
 - [学习目标](MISSION.md) · [参考资料](RESOURCES.md) · [学习记录](learning-records/)
 
 GitHub 不会渲染 HTML 页面。请先把仓库克隆到本地，再用浏览器打开：
